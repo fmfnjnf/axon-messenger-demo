@@ -1,0 +1,815 @@
+/* ───────────────────────────────────────────────────────────────────────
+   About page — scoped styles.
+   Every rule is nested under `.about-page` so the heavy use of generic
+   class names (.nav, .hero, .bento, .cell, .footer …) cannot leak into
+   the rest of the app. Tokens come from index.css — `--bg`, `--surface-*`,
+   `--border-*`, `--text-*`, `--accent*`, `--online`, `--font-*`.
+   ─────────────────────────────────────────────────────────────────────── */
+
+.about-page {
+  color: var(--text-1); font-family: var(--font-ui); -webkit-font-smoothing: antialiased;
+  /* Hard-clip any horizontal overflow on the page itself. Some inner
+     content (e.g. the giant `142` stat with its Russian unit beside it)
+     can briefly intrinsic-size wider than its grid column on narrow
+     viewports — without this, the entire page scrolls sideways and
+     `justify-content: space-between` rows like the realtime endpoints
+     get their right item pushed off-screen. */
+  overflow-x: hidden;
+}
+.about-page a { color: inherit; text-decoration: none; }
+.about-page ::selection { background: var(--accent); color: #fff; }
+
+/* ── Ambient backdrop ──────────────────────────────────────────────── */
+.about-page .page-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 18% 22%, rgba(91, 124, 246, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 88% 14%, rgba(123, 150, 248, 0.10) 0%, transparent 60%),
+    var(--bg);
+}
+.about-page .page-content {
+  position: relative; z-index: 1;
+  /* Compensate for the fixed nav (out of flow) — keeps the hero from
+     starting underneath the glass bar. Mirrors the nav's vertical
+     padding (16+16) plus content height (~24px) plus 1px border, with
+     a small safety margin for line-height/font-fallback variance.
+     Per-breakpoint overrides below mirror the nav padding overrides. */
+  padding-top: 64px;
+}
+
+/* ── Nav ───────────────────────────────────────────────────────────── */
+/* The global <Header /> is suppressed on /about (see Header.jsx), so this
+   marketing nav owns the top of the page on its own.
+
+   `position: fixed` (not `sticky`) is deliberate: `.about-page` is a
+   non-root scroll container (`overflow-y-auto`), and desktop Chromium
+   silently no-ops `backdrop-filter` on `position: sticky` children of
+   non-root scroll containers — content scrolls under the bar with
+   sharp edges. Mobile WebKit/Blink composites the sticky case fine,
+   which is why the blur worked on phone but not PC. `position: fixed`
+   anchors the nav to the viewport, taking it out of the broken sticky
+   subtree entirely; the backdrop sample then comes from the standard
+   "fixed element over scrolling content" path that all engines handle
+   correctly. `.page-bg` is also fixed and unaffected, since no
+   ancestor of either has a containing-block-creating transform. */
+.about-page .nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px;
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: rgba(8, 12, 22, 0.70);
+  border-bottom: 1px solid var(--border-md);
+}
+.about-page .brand {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-display); font-weight: 700;
+  letter-spacing: -0.02em; font-size: 19px;
+}
+.about-page .nav-right { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.about-page .nav-right a {
+  padding: 8px 14px; border-radius: 9px; color: var(--text-2);
+  transition: color 0.15s, background 0.15s;
+}
+.about-page .nav-right a:hover { color: var(--text-1); background: var(--surface-2); }
+.about-page .nav-right .lang {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border: 1px solid var(--border-md); border-radius: 8px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-2);
+  margin-right: 4px;
+}
+.about-page .nav-right .lang .pip { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.about-page .nav-right .cta {
+  color: #fff; background: var(--accent); font-weight: 600;
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+.about-page .nav-right .cta:hover { background: var(--accent-hi); color: #fff; }
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+.about-page .hero {
+  max-width: 1280px; margin: 0 auto;
+  padding: 80px 32px 100px;
+  display: grid; gap: 56px;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+}
+@media (max-width: 980px) {
+  .about-page .hero { grid-template-columns: 1fr; padding: 56px 24px 80px; gap: 48px; }
+}
+.about-page .hero-copy { max-width: 600px; }
+.about-page .hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 100px;
+  border: 1px solid var(--border-md); background: rgba(91, 124, 246, 0.08);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.10em; text-transform: uppercase;
+  color: var(--accent-hi); margin-bottom: 28px;
+}
+.about-page .hero-eyebrow .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);
+}
+.about-page .hero h1 {
+  margin: 0 0 24px;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(40px, 5.6vw, 68px); line-height: 1.04;
+  letter-spacing: -0.025em; color: var(--text-1);
+}
+.about-page .hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hi) 60%, #c5d2ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.about-page .hero .vs-list {
+  margin: 0 0 32px; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 6px;
+  font-family: var(--font-mono); font-size: 13px; color: var(--text-2);
+}
+.about-page .hero .vs-list li { display: flex; align-items: center; gap: 10px; }
+.about-page .hero .vs-list .gt { color: var(--accent); font-weight: 600; }
+.about-page .hero .vs-list b { color: var(--text-1); font-weight: 600; }
+
+.about-page .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 22px; border-radius: 11px; font-weight: 600; font-size: 14px;
+  font-family: var(--font-ui); transition: all 0.15s ease; cursor: pointer; border: none;
+}
+.about-page .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 0 28px var(--accent-glow); }
+.about-page .btn-primary:hover { background: var(--accent-hi); transform: translateY(-1px); color: #fff; }
+.about-page .btn-ghost { color: var(--text-1); border: 1px solid var(--border-md); background: transparent; }
+.about-page .btn-ghost:hover { border-color: var(--border-hi); background: var(--surface-2); color: var(--text-1); }
+.about-page .hero-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.about-page .hero-actions .meta {
+  margin-left: 4px; font-size: 12px; color: var(--text-3);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.about-page .hero-actions .meta b { color: var(--text-2); font-weight: 600; }
+
+/* ── Live chat demo ────────────────────────────────────────────────── */
+.about-page .chat-demo {
+  position: relative;
+  min-height: 580px;
+  max-width: 480px;
+  margin-left: auto;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(20, 26, 38, 0.9), rgba(11, 15, 30, 0.95));
+  border: 1px solid var(--border-md);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 60px -20px rgba(0, 0, 0, 0.7),
+    0 0 80px -20px var(--accent-glow);
+  overflow: hidden;
+  padding: 22px 22px 18px;
+  display: flex; flex-direction: column;
+}
+@media (max-width: 980px) { .about-page .chat-demo { margin: 0 auto; max-width: 420px; } }
+
+.about-page .chat-head {
+  display: flex; align-items: center; gap: 12px;
+  padding-bottom: 16px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.about-page .chat-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff;
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  flex-shrink: 0;
+}
+.about-page .chat-head .who { display: flex; flex-direction: column; min-width: 0; }
+.about-page .chat-head .name { font-weight: 600; font-size: 14px; color: var(--text-1); letter-spacing: -0.01em; }
+.about-page .chat-head .status { font-size: 11px; color: var(--online); display: inline-flex; align-items: center; gap: 5px; }
+.about-page .chat-head .status .pip { width: 6px; height: 6px; border-radius: 50%; background: var(--online); box-shadow: 0 0 6px rgba(34, 197, 94, 0.8); }
+
+.about-page .chat-body {
+  flex: 1; display: flex; flex-direction: column; gap: 10px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 8px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 8px), transparent 100%);
+}
+.about-page .bubble {
+  max-width: 78%; padding: 9px 13px; border-radius: 14px;
+  font-size: 13.5px; line-height: 1.45; letter-spacing: -0.005em;
+  word-break: break-word;
+  opacity: 0;
+  animation: about-bubbleIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.about-page .bubble.them { background: var(--surface-3); color: var(--text-1); align-self: flex-start; border-bottom-left-radius: 6px; }
+.about-page .bubble.me { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; box-shadow: 0 4px 14px rgba(91, 124, 246, 0.35); }
+.about-page .bubble .time {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; opacity: 0.7; margin-left: 8px; vertical-align: 1px;
+}
+.about-page .bubble.me .time .ticks { color: rgba(255, 255, 255, 0.95); }
+@keyframes about-bubbleIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+.about-page .typing-row { display: inline-flex; align-self: flex-start; opacity: 0; animation: about-bubbleIn 0.4s 2.9s forwards; }
+.about-page .typing {
+  background: var(--surface-3); border-radius: 14px; border-bottom-left-radius: 6px;
+  padding: 11px 14px; display: inline-flex; gap: 4px;
+}
+.about-page .typing span {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--text-2);
+  animation: about-typeBounce 1.2s infinite ease-in-out;
+}
+.about-page .typing span:nth-child(2) { animation-delay: 0.15s; }
+.about-page .typing span:nth-child(3) { animation-delay: 0.30s; }
+@keyframes about-typeBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40%           { transform: translateY(-3px); opacity: 1; }
+}
+
+.about-page .chat-input {
+  margin-top: 14px; display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--border-md);
+  color: var(--text-3); font-size: 13px;
+}
+.about-page .chat-input .send {
+  margin-left: auto; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+}
+
+/* Latency badge floating over chat */
+.about-page .latency-badge {
+  position: absolute; top: 14px; right: 14px;
+  padding: 6px 10px; border-radius: 100px;
+  background: var(--bg-2); border: 1px solid var(--border-hi);
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  color: var(--online); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+}
+.about-page .latency-badge .pulse {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--online);
+  animation: about-pulse 1.6s infinite;
+}
+@keyframes about-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  50%      { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+}
+
+/* ── Section header ────────────────────────────────────────────────── */
+.about-page .section { max-width: 1280px; margin: 0 auto; padding: 80px 32px; }
+@media (max-width: 720px) { .about-page .section { padding: 64px 24px; } }
+.about-page .section-head { margin-bottom: 56px; max-width: 720px; }
+.about-page .section-eyebrow {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  color: var(--accent); letter-spacing: 0.05em; margin: 0 0 14px;
+}
+.about-page .section-eyebrow::before { content: "// "; opacity: 0.6; }
+.about-page .section-title {
+  margin: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(28px, 3.6vw, 44px); letter-spacing: -0.025em;
+  line-height: 1.08; color: var(--text-1);
+}
+.about-page .section-sub { margin: 16px 0 0; color: var(--text-2); font-size: 16px; line-height: 1.55; max-width: 560px; }
+
+/* ── Product showcase (browser frame) ──────────────────────────────── */
+.about-page .showcase {
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--border-md);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 40px 80px -30px rgba(0, 0, 0, 0.7),
+    0 0 100px -30px var(--accent-glow);
+  background: var(--surface-1);
+}
+.about-page .browser-bar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.about-page .browser-dots { display: flex; gap: 7px; }
+.about-page .browser-dots span { width: 11px; height: 11px; border-radius: 50%; background: var(--surface-3); }
+.about-page .browser-dots span:nth-child(1) { background: #f87171; }
+.about-page .browser-dots span:nth-child(2) { background: #fbbf24; }
+.about-page .browser-dots span:nth-child(3) { background: #22c55e; }
+.about-page .browser-url {
+  flex: 1;
+  /* min-width:0 lets the URL bar shrink below its intrinsic content
+     width on narrow viewports — without this the unbreakable token
+     "axon.app/chat/team-standup" would force the browser-bar wider
+     than its parent, getting clipped by .showcase's overflow:hidden. */
+  min-width: 0;
+  padding: 6px 12px; border-radius: 7px;
+  background: var(--bg); border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.about-page .browser-url svg { width: 12px; height: 12px; color: var(--online); flex-shrink: 0; }
+.about-page .browser-url .url-text {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0;
+}
+
+.about-page .browser-spacer { width: 60px; flex-shrink: 0; }
+
+.about-page .app {
+  display: grid; grid-template-columns: 280px 1fr;
+  height: 540px;
+}
+@media (max-width: 720px) {
+  .about-page .app { grid-template-columns: 1fr; height: 480px; }
+  .about-page .app .sidebar { display: none; }
+}
+.about-page .sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--surface-1);
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+.about-page .sidebar-search { padding: 14px; }
+.about-page .sidebar-search > div {
+  padding: 8px 12px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 13px; color: var(--text-3);
+  display: flex; align-items: center; gap: 8px;
+}
+.about-page .sidebar-search svg { width: 14px; height: 14px; }
+.about-page .chat-list { flex: 1; overflow: hidden; padding: 4px; display: flex; flex-direction: column; gap: 2px; }
+.about-page .chat-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  min-width: 0;
+}
+.about-page .chat-row.active { background: var(--accent-lo); }
+.about-page .chat-row:hover:not(.active) { background: var(--surface-2); }
+.about-page .chat-row .av {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff;
+}
+.about-page .chat-row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.about-page .chat-row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.about-page .chat-row .name { font-size: 14px; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.about-page .chat-row .time { font-size: 11px; color: var(--text-3); flex-shrink: 0; }
+.about-page .chat-row .preview { font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.about-page .chat-row .badge {
+  background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 600;
+  padding: 1px 7px; border-radius: 100px; line-height: 1.5;
+}
+
+.about-page .thread {
+  display: flex; flex-direction: column;
+  min-width: 0;
+  /* The grid cell sets a fixed height (540/480/440/380 by breakpoint).
+     min-height:0 lets thread-body's `flex:1` actually shrink past its
+     intrinsic content height instead of pushing thread-input out the
+     bottom — without this the input row was being clipped on mobile
+     because the bubble stack expanded the thread past .app. */
+  min-height: 0;
+  background: var(--bg);
+}
+.about-page .thread-head {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(14, 18, 25, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.about-page .thread-head .av {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #06b6d4, #3b82f6); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 13px;
+}
+.about-page .thread-head .info { display: flex; flex-direction: column; gap: 2px; }
+.about-page .thread-head .name { font-size: 14px; font-weight: 600; color: var(--text-1); }
+.about-page .thread-head .sub { font-size: 11.5px; color: var(--text-3); }
+.about-page .thread-body {
+  flex: 1;
+  /* min-height:0 unlocks proper flex-shrink on this item — without it
+     the bubble stack's intrinsic height would beat flex:1 and the
+     thread-input below would be pushed out of .app's fixed height. */
+  min-height: 0;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 8px;
+  overflow: hidden;
+}
+.about-page .thread-body .bubble { font-size: 13px; }
+.about-page .day-divider {
+  align-self: center; font-size: 11px; color: var(--text-3); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px;
+  background: var(--surface-2); border-radius: 100px; margin-bottom: 4px;
+}
+.about-page .thread-input {
+  margin: 16px 20px 18px; padding: 10px 14px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 13px;
+}
+.about-page .thread-input .send-btn {
+  margin-left: auto; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center; justify-content: center; color: #fff;
+}
+
+/* ── Bento ─────────────────────────────────────────────────────────── */
+.about-page .bento {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 200px;
+  gap: 16px;
+}
+@media (max-width: 980px) { .about-page .bento { grid-template-columns: repeat(2, 1fr); } }
+.about-page .cell {
+  border: 1px solid var(--border-md);
+  border-radius: 18px; padding: 28px;
+  background: var(--surface-1);
+  overflow: hidden; position: relative;
+  /* Grid items default to `min-width: auto` (= intrinsic content width),
+     which lets a too-wide child (e.g. the unwrapping `142 мс медианный
+     RTT` stat) force the column wider than its 1fr share. min-width:0
+     unlocks proper shrinking; the cell's own overflow:hidden then clips
+     anything that's still too long. */
+  min-width: 0;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.about-page .cell:hover { border-color: var(--border-hi); }
+.about-page .cell h3 {
+  margin: 0 0 8px; font-family: var(--font-display); font-weight: 700;
+  font-size: 19px; letter-spacing: -0.015em; color: var(--text-1);
+}
+.about-page .cell p { margin: 0; color: var(--text-2); font-size: 13.5px; line-height: 1.55; }
+
+.about-page .cell-realtime {
+  grid-column: span 4; grid-row: span 2;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 30%, rgba(91, 124, 246, 0.18) 0%, transparent 60%),
+    var(--surface-1);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.about-page .cell-realtime .top-stat {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(56px, 8vw, 96px); line-height: 0.95;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, var(--text-1), var(--accent-hi));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.about-page .cell-realtime .top-stat .unit {
+  font-size: 0.4em; color: var(--text-2); -webkit-text-fill-color: var(--text-2);
+  margin-left: 4px; letter-spacing: -0.01em;
+}
+.about-page .cell-realtime .pipe-vis {
+  position: relative; height: 40px; margin: 18px 0;
+  border-top: 1px dashed var(--border-md);
+}
+.about-page .cell-realtime .pipe-vis::before {
+  content: ""; position: absolute; top: -1px; left: 0; height: 1px; width: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: about-shoot 1.6s infinite linear;
+}
+@keyframes about-shoot {
+  0%   { transform: translateX(-100%); opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+.about-page .cell-realtime .endpoints {
+  display: flex; justify-content: space-between;
+  /* Allow wrapping so longer translations (e.g. RU "собеседник") don't
+     get clipped by the cell's overflow:hidden on narrow viewports. */
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-3);
+}
+.about-page .cell-realtime .endpoints span:nth-child(1)::before { content: "↗ "; color: var(--accent); }
+.about-page .cell-realtime .endpoints span:nth-child(2)::before { content: "↙ "; color: var(--online); }
+
+.about-page .cell-encryption {
+  grid-column: span 2; grid-row: span 2;
+  border: 1px solid rgba(91, 124, 246, 0.32);
+  background:
+    linear-gradient(180deg, rgba(91, 124, 246, 0.10), transparent 50%),
+    var(--surface-1);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.about-page .cell-encryption .lock-art {
+  align-self: flex-end;
+  width: 88px; height: 88px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(123, 150, 248, 0.55) 0%, transparent 50%),
+    linear-gradient(135deg, var(--accent), #1d2a6e);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 30px -10px var(--accent-glow);
+}
+
+.about-page .cell-groups { grid-column: span 2; grid-row: span 1; }
+.about-page .cell-groups .stack { margin-top: 14px; display: flex; }
+.about-page .cell-groups .stack .av {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--surface-1);
+  margin-left: -10px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 11px;
+}
+.about-page .cell-groups .stack .av:first-child { margin-left: 0; }
+.about-page .cell-groups .stack .more {
+  margin-left: -10px; padding: 0 12px; height: 32px; border-radius: 100px;
+  background: var(--surface-3); border: 2px solid var(--surface-1);
+  color: var(--text-2); font-size: 11px; font-weight: 600;
+  display: flex; align-items: center;
+}
+
+.about-page .cell-files { grid-column: span 2; grid-row: span 1; }
+.about-page .cell-files .pills { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.about-page .cell-files .pills span {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  padding: 4px 9px; border-radius: 6px;
+  background: var(--surface-3); color: var(--text-2);
+}
+
+.about-page .cell-cross {
+  grid-column: span 4; grid-row: span 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.about-page .cell-cross .copy { max-width: 240px; }
+.about-page .cell-cross .devices { display: flex; align-items: flex-end; gap: 14px; opacity: 0.95; }
+.about-page .device-frame { border: 1px solid var(--border-hi); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.about-page .device-frame.desk { width: 110px; height: 75px; border-radius: 6px; padding: 6px; }
+.about-page .device-frame.tab  { width:  70px; height: 95px; border-radius: 7px; padding: 5px; }
+.about-page .device-frame.phn  { width:  42px; height: 80px; border-radius: 8px; padding: 4px; }
+.about-page .device-frame .scr { background: var(--surface-2); height: 100%; border-radius: 4px; position: relative; overflow: hidden; }
+.about-page .device-frame .scr::before {
+  content: ""; position: absolute; left: 4px; right: 4px; top: 4px;
+  height: 2px; border-radius: 2px; background: var(--accent);
+}
+.about-page .device-frame .scr::after {
+  content: ""; position: absolute; left: 4px; right: 35%; top: 9px;
+  height: 2px; border-radius: 2px; background: var(--text-3);
+}
+
+.about-page .cell-channels { grid-column: span 2; }
+.about-page .cell-channels .poll { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.about-page .cell-channels .poll .row {
+  display: flex; gap: 10px; align-items: center;
+  padding: 8px 10px; background: var(--surface-2); border-radius: 8px;
+}
+.about-page .cell-channels .poll .row .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.about-page .cell-channels .poll .row .q { font-size: 12px; color: var(--text-1); flex: 1; }
+.about-page .cell-channels .poll .row .votes { font-size: 11px; color: var(--text-3); font-family: var(--font-mono); }
+.about-page .cell-channels .poll .bar {
+  height: 4px; border-radius: 2px; background: var(--surface-2);
+  position: relative; overflow: hidden;
+}
+.about-page .cell-channels .poll .bar > span {
+  position: absolute; inset: 0; width: 68%; background: var(--accent); border-radius: 2px;
+}
+
+/* ── Privacy section ───────────────────────────────────────────────── */
+.about-page .privacy { max-width: 1280px; margin: 0 auto; padding: 80px 32px; }
+.about-page .privacy-card {
+  border: 1px solid var(--border-md); border-radius: 22px;
+  padding: 56px;
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(91, 124, 246, 0.16) 0%, transparent 55%),
+    linear-gradient(180deg, var(--surface-1), var(--bg-2));
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center;
+}
+@media (max-width: 980px) {
+  .about-page .privacy { padding: 64px 24px; }
+  .about-page .privacy-card { grid-template-columns: 1fr; padding: 36px; gap: 36px; }
+}
+.about-page .privacy-card h2 {
+  margin: 0 0 20px; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(28px, 3.5vw, 40px); letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.about-page .privacy-card h2 em { font-style: normal; color: var(--accent-hi); }
+.about-page .privacy-card p { margin: 0 0 14px; color: var(--text-2); font-size: 15px; line-height: 1.65; }
+.about-page .privacy-card .footnote {
+  margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--text-3);
+}
+.about-page .privacy-bullets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.about-page .privacy-bullets li {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 18px;
+  background: rgba(8, 12, 22, 0.6);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.about-page .privacy-bullets .ico {
+  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+  background: var(--accent-lo); border: 1px solid rgba(91, 124, 246, 0.25);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent-hi);
+}
+.about-page .privacy-bullets .ico svg { width: 16px; height: 16px; }
+.about-page .privacy-bullets b { display: block; font-size: 13.5px; color: var(--text-1); margin-bottom: 2px; font-weight: 600; }
+.about-page .privacy-bullets span { font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+
+/* ── 30-second strip ───────────────────────────────────────────────── */
+.about-page .strip { max-width: 1280px; margin: 0 auto; padding: 64px 32px 96px; }
+.about-page .strip-inner {
+  display: flex; align-items: stretch; gap: 0;
+  border: 1px solid var(--border-md); border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--surface-1), var(--bg-2));
+}
+@media (max-width: 880px) { .about-page .strip-inner { flex-direction: column; } }
+.about-page .strip-step {
+  flex: 1; padding: 28px;
+  display: flex; align-items: center; gap: 18px;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+.about-page .strip-step:last-of-type { border-right: 0; }
+@media (max-width: 880px) {
+  .about-page .strip-step { border-right: 0; border-bottom: 1px solid var(--border); }
+  .about-page .strip-step:last-of-type { border-bottom: 0; }
+}
+.about-page .strip-step .num {
+  font-family: var(--font-display); font-weight: 800; font-size: 30px;
+  color: var(--text-3); letter-spacing: -0.04em;
+  flex-shrink: 0; line-height: 1;
+}
+.about-page .strip-step .label { font-size: 14px; font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+.about-page .strip-step .sub { font-size: 12px; color: var(--text-2); }
+.about-page .strip-cta {
+  padding: 28px 36px;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; gap: 12px;
+  font-weight: 600; font-size: 15px;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.about-page .strip-cta:hover { background: var(--accent-hi); color: #fff; }
+.about-page .strip-cta svg { width: 18px; height: 18px; }
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+.about-page .footer {
+  border-top: 1px solid var(--border); margin-top: 0;
+  padding: 56px 32px 36px;
+  background: rgba(8, 12, 22, 0.6);
+}
+.about-page .footer-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 48px;
+}
+@media (max-width: 880px) { .about-page .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.about-page .footer-brand { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -0.03em; margin-bottom: 12px; }
+.about-page .footer-tag { color: var(--text-2); font-size: 13.5px; line-height: 1.55; max-width: 260px; }
+.about-page .footer-col h4 {
+  margin: 0 0 14px; font-family: var(--font-display); font-size: 12px; font-weight: 600;
+  color: var(--text-1); letter-spacing: 0.04em; text-transform: uppercase;
+}
+.about-page .footer-col a { display: block; padding: 5px 0; color: var(--text-2); font-size: 13px; transition: color 0.15s; }
+.about-page .footer-col a:hover { color: var(--text-1); }
+.about-page .footer-bottom {
+  max-width: 1280px; margin: 40px auto 0; padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  font-size: 12px; color: var(--text-3); font-family: var(--font-mono);
+}
+.about-page .footer-bottom .langs { display: flex; gap: 14px; }
+.about-page .footer-bottom .langs a { color: var(--text-3); }
+.about-page .footer-bottom .langs a.on { color: var(--accent); }
+.about-page .footer-bottom .status { display: inline-flex; align-items: center; gap: 6px; }
+.about-page .footer-bottom .status .pip { width: 6px; height: 6px; border-radius: 50%; background: var(--online); box-shadow: 0 0 6px rgba(34, 197, 94, 0.6); }
+
+/* ── Reveal-on-scroll ──────────────────────────────────────────────── */
+.about-page .reveal {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-page .reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .about-page .reveal,
+  .about-page .reveal.in { transition: none; transform: none; opacity: 1; }
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   Responsive refinements
+   ─────────────────────────────────────────────────────────────────────── */
+
+/* ── Tablet → mobile (≤ 720px) ─────────────────────────────────────────
+   The existing 720px block above already collapses the showcase sidebar
+   and tightens .section padding. This block extends it to the rest of
+   the page: nav, hero actions, bento, cell internals, footer spacing. */
+@media (max-width: 720px) {
+
+  /* Nav — drop the in-page anchor links + lang chip; keep brand on the
+     left and Sign in + Get AXON CTA on the right. Five items don't fit
+     under ~600px without ugly wrapping or shrinking. */
+  .about-page .nav { padding: 12px 18px; }
+  .about-page .page-content { padding-top: 52px; }
+  .about-page .nav-right { gap: 4px; }
+  .about-page .nav-right > a[href^="#"] { display: none; }
+  .about-page .nav-right .lang { display: none; }
+  .about-page .nav-right .cta { padding: 8px 12px; font-size: 12.5px; }
+
+  /* Hero — tighter padding, eyebrow + h1 spacing */
+  .about-page .hero { padding: 40px 20px 64px; gap: 36px; }
+  .about-page .hero-eyebrow { margin-bottom: 20px; }
+  .about-page .hero h1 { margin-bottom: 18px; }
+
+  /* Hero CTAs — stack full-width so "Create your account" doesn't get
+     squished next to "Sign in" on a portrait phone. */
+  .about-page .hero-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+  .about-page .hero-actions .btn { width: 100%; justify-content: center; }
+  .about-page .hero-actions .meta { margin: 4px auto 0; text-align: center; }
+
+  /* Chat demo — 580px min-height was eating a whole phone screen */
+  .about-page .chat-demo { min-height: 460px; padding: 18px 18px 14px; }
+
+  /* Browser-frame app — sidebar already hidden by the existing rule;
+     trim thread height so the showcase doesn't dominate. */
+  .about-page .app { height: 440px; }
+
+  /* Browser-bar at narrow widths: drop the right-side decorative
+     spacer (it only existed to balance the dots visually on desktop)
+     and tighten the bar's own padding/gap. With min-width:0 already
+     on .browser-url the long URL token now ellipsis-truncates instead
+     of pushing the showcase off the right edge. */
+  .about-page .browser-bar { padding: 10px 12px; gap: 10px; }
+  .about-page .browser-spacer { display: none; }
+
+  /* Bento — stack to a single column with auto row heights. The desktop
+     `grid-auto-rows: 200px` would otherwise crop content once each cell
+     gets the full row. */
+  .about-page .bento { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 14px; }
+  .about-page .cell { padding: 24px; }
+  .about-page .cell-realtime,
+  .about-page .cell-encryption,
+  .about-page .cell-groups,
+  .about-page .cell-files,
+  .about-page .cell-cross,
+  .about-page .cell-channels {
+    grid-column: span 1;
+    grid-row: auto;
+  }
+
+  /* Cell-realtime — `clamp(56px, 8vw, 96px)` floors at 56px which still
+     dominates a narrow card. Allow a smaller minimum on phones. */
+  .about-page .cell-realtime .top-stat { font-size: clamp(44px, 14vw, 72px); }
+
+  /* Cell-cross — desktop is row layout (copy + devices side-by-side).
+     Stack vertically so neither half gets crushed. */
+  .about-page .cell-cross { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .about-page .cell-cross .copy { max-width: none; }
+
+  /* Privacy bullets — slightly tighter so the icon + 2 lines of text
+     don't push the card into a dominating block. */
+  .about-page .privacy-bullets li { padding: 14px; gap: 12px; }
+
+  /* Footer — give breathing room back, the 880px 2-col rule is correct
+     for this width but its `gap: 32px` reads tight on portrait phones. */
+  .about-page .footer { padding: 40px 20px 28px; }
+  .about-page .footer-inner { gap: 28px; }
+}
+
+/* ── Tiny phones (≤ 480px) ──────────────────────────────────────────── */
+@media (max-width: 480px) {
+
+  /* Section/footer/strip padding — pull the gutters in to 16px so
+     content gets the most width on a 360-380px viewport. */
+  .about-page .section,
+  .about-page .privacy { padding: 48px 16px; }
+  .about-page .strip { padding: 32px 16px 56px; }
+  .about-page .footer { padding: 36px 16px 24px; }
+
+  /* Hero — tightest pass */
+  .about-page .hero { padding: 28px 16px 56px; gap: 28px; }
+  .about-page .hero-eyebrow { font-size: 10px; padding: 5px 10px; }
+
+  /* Nav — minimal; just brand + CTA */
+  .about-page .nav { padding: 10px 14px; }
+  .about-page .page-content { padding-top: 48px; }
+  .about-page .nav-right > a:not(.cta) { font-size: 12px; padding: 6px 10px; }
+  .about-page .nav-right .cta { padding: 7px 11px; font-size: 12px; }
+
+  /* Chat demo — trim further */
+  .about-page .chat-demo { min-height: 420px; padding: 16px 16px 12px; }
+
+  /* Browser frame — even shorter */
+  .about-page .app { height: 380px; }
+
+  /* Footer columns → single stack for legibility on narrow viewports */
+  .about-page .footer-inner { grid-template-columns: 1fr; gap: 22px; }
+
+  /* Footer-bottom — three pieces (copyright / status / langs) want their
+     own line at this width; otherwise they overflow into each other. */
+  .about-page .footer-bottom {
+    flex-direction: column; align-items: flex-start; gap: 10px;
+  }
+
+  /* Strip — denser steps */
+  .about-page .strip-step { padding: 20px; gap: 14px; }
+  .about-page .strip-step .num { font-size: 26px; }
+  .about-page .strip-cta { padding: 22px 24px; font-size: 14.5px; }
+
+  /* Privacy card — pull padding in too */
+  .about-page .privacy-card { padding: 28px 22px; gap: 28px; }
+  .about-page .privacy-card h2 { margin-bottom: 14px; }
+
+  /* Cell padding */
+  .about-page .cell { padding: 22px; }
+
+  /* Section title margin */
+  .about-page .section-head { margin-bottom: 40px; }
+}
+

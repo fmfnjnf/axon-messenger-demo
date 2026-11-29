@@ -1,0 +1,787 @@
+/* ───────────────────────────────────────────────────────────────────────
+   Auth shell — shared styles for /login and /register.
+   All selectors nest under `.auth-shell` so generic class names
+   (.shell, .field, .input-wrap, .check, .btn-submit, .divider …) cannot
+   leak to the rest of the app. Both Login.jsx and Register.jsx import
+   this file and use the same outer `.auth-shell` parent class — they
+   only differ in the form fields and panel-art copy inside.
+   ─────────────────────────────────────────────────────────────────────── */
+
+.auth-shell {
+  color: var(--text-1); font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  min-height: 100vh;
+  /* Defensive: prevent any inner element from triggering horizontal scroll. */
+  overflow-x: hidden;
+}
+.auth-shell a { color: inherit; text-decoration: none; }
+.auth-shell ::selection { background: var(--accent); color: #fff; }
+
+/* ── Shell: split grid (brand+art left, form right) ──────────────────── */
+.auth-shell .shell {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 100vh;
+}
+/* ── Left panel: brand + ambient art ────────────────────────────────── */
+.auth-shell .panel-art {
+  position: relative;
+  overflow: hidden;
+  padding: 40px 56px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background:
+    radial-gradient(ellipse 70% 60% at 25% 30%, rgba(91, 124, 246, 0.28) 0%, rgba(91, 124, 246, 0.05) 40%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 80% 80%, rgba(123, 150, 248, 0.18) 0%, transparent 60%),
+    var(--bg-2);
+  border-right: 1px solid var(--border);
+}
+.auth-shell .panel-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -2px -2px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 80%);
+}
+
+.auth-shell .brand {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--font-display); font-weight: 800;
+  letter-spacing: -0.04em; font-size: 22px; color: var(--text-1);
+  z-index: 1; position: relative;
+}
+.auth-shell .brand-mark {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hi));
+  box-shadow: 0 0 20px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.auth-shell .art-center {
+  position: relative; z-index: 1;
+  max-width: 460px;
+}
+.auth-shell .art-eyebrow {
+  font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+  letter-spacing: 0.04em; margin: 0 0 14px;
+}
+.auth-shell .art-eyebrow::before { content: "// "; opacity: 0.6; }
+.auth-shell .art-headline {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1;
+  letter-spacing: -0.025em; margin: 0 0 18px;
+}
+.auth-shell .art-headline em { font-style: normal; color: var(--accent-hi); }
+.auth-shell .art-sub {
+  color: var(--text-2); font-size: 15px; line-height: 1.6;
+  max-width: 380px; margin: 0 0 32px;
+}
+
+.auth-shell .art-bubbles {
+  display: flex; flex-direction: column; gap: 10px;
+  max-width: 360px;
+}
+.auth-shell .bubble {
+  max-width: 84%; padding: 10px 14px; border-radius: 14px;
+  font-size: 13.5px; line-height: 1.45;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0; transform: translateY(8px);
+  animation: login-bubbleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.auth-shell .bubble.them {
+  background: rgba(27, 34, 53, 0.85); border: 1px solid var(--border);
+  border-bottom-left-radius: 6px; align-self: flex-start;
+}
+.auth-shell .bubble.me {
+  background: var(--accent); color: #fff;
+  border-bottom-right-radius: 6px; align-self: flex-end;
+  box-shadow: 0 8px 24px rgba(91, 124, 246, 0.35);
+}
+.auth-shell .bubble:nth-child(1) { animation-delay: 0.40s; }
+.auth-shell .bubble:nth-child(2) { animation-delay: 0.95s; }
+.auth-shell .bubble:nth-child(3) { animation-delay: 1.50s; }
+.auth-shell .bubble .time { font-size: 10.5px; opacity: 0.75; margin-left: 6px; }
+@keyframes login-bubbleIn {
+  to { opacity: 1; transform: none; }
+}
+
+.auth-shell .typing-row {
+  align-self: flex-start; opacity: 0;
+  animation: login-bubbleIn 0.4s 2.0s forwards;
+}
+.auth-shell .typing {
+  background: rgba(27, 34, 53, 0.85); border: 1px solid var(--border);
+  border-radius: 14px; border-bottom-left-radius: 6px;
+  padding: 11px 14px; display: inline-flex; gap: 4px;
+}
+.auth-shell .typing span {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--text-2);
+  animation: login-typeBounce 1.2s infinite ease-in-out;
+}
+.auth-shell .typing span:nth-child(2) { animation-delay: 0.15s; }
+.auth-shell .typing span:nth-child(3) { animation-delay: 0.30s; }
+@keyframes login-typeBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40%           { transform: translateY(-3px); opacity: 1; }
+}
+
+.auth-shell .art-foot {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3);
+}
+.auth-shell .art-foot .stat { display: inline-flex; align-items: center; gap: 6px; }
+.auth-shell .art-foot .pip-on {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--online); box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+}
+.auth-shell .art-foot b { color: var(--text-1); font-weight: 600; }
+
+/* Below 1024px (every phone in any orientation, every tablet in portrait)
+   the entire brand+art panel hides and the form takes the full viewport.
+   Placed AFTER all the panel-art base rules — same-specificity selectors
+   resolve by source order, so a media-query placed earlier would lose to
+   later non-media-query rules. */
+@media (max-width: 1024px) {
+  .auth-shell .shell { grid-template-columns: 1fr; }
+  .auth-shell .panel-art { display: none; }
+}
+
+/* ── Right panel: form ──────────────────────────────────────────────── */
+.auth-shell .panel-form {
+  display: flex; flex-direction: column;
+  /* Top is 16px so the form-top row lands at the same vertical inset
+     as About's sticky nav (`.about-page .nav { padding: 16px 32px }`).
+     Bottom keeps the original 32px breathing room before form-foot. */
+  padding: 16px 56px 32px;
+  background: var(--bg);
+  min-width: 0;
+}
+@media (max-width: 1024px) { .auth-shell .panel-form { padding: 16px 24px 28px; } }
+@media (max-width: 480px)  { .auth-shell .panel-form { padding: 14px 18px 22px; } }
+
+.auth-shell .form-top {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; color: var(--text-2);
+  margin-bottom: auto;
+}
+.auth-shell .form-top .brand-mobile {
+  display: none;
+  /* It's a <Link> to /about — color transition gives a hover affordance
+     without making a marketing-style chip out of it. */
+  transition: color 0.15s;
+}
+.auth-shell .form-top .brand-mobile:hover { color: var(--accent-hi); }
+@media (max-width: 1024px) {
+  .auth-shell .form-top .brand-mobile {
+    display: inline-flex; align-items: center;
+    font-family: var(--font-display); font-weight: 700;
+    letter-spacing: -0.03em; font-size: 18px; color: var(--text-1);
+  }
+}
+.auth-shell .form-top .lang {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border: 1px solid var(--border-md); border-radius: 8px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.06em; color: var(--text-2); cursor: pointer;
+  background: transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.auth-shell .form-top .lang .pip {
+  width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
+}
+.auth-shell .form-top .lang:hover { color: var(--text-1); border-color: var(--border-hi); }
+
+.auth-shell .form-wrap {
+  width: 100%; max-width: 420px; margin: 0 auto;
+  padding: 56px 0;
+}
+@media (max-width: 1024px) { .auth-shell .form-wrap { padding: 36px 0 24px; } }
+@media (max-width: 480px) { .auth-shell .form-wrap { padding: 28px 0 20px; } }
+
+.auth-shell .form-eyebrow {
+  font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+  letter-spacing: 0.04em; margin: 0 0 12px;
+}
+.auth-shell .form-eyebrow::before { content: "// "; opacity: 0.6; }
+.auth-shell .form-wrap h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(32px, 3.6vw, 42px); letter-spacing: -0.03em; line-height: 1.05;
+  color: var(--text-1);
+}
+.auth-shell .form-sub { margin: 0 0 36px; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+
+/* Field */
+.auth-shell .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.auth-shell .field-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12.5px; font-weight: 600; color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+.auth-shell .field-label .hint {
+  font-size: 12px; color: var(--accent-hi); font-weight: 500;
+  background: none; border: none; cursor: pointer; padding: 0;
+}
+.auth-shell .field-label .hint:hover { color: var(--accent); text-decoration: underline; }
+
+.auth-shell .input-wrap {
+  position: relative;
+  display: flex; align-items: center;
+  border: 1px solid var(--border-md); border-radius: 12px;
+  background: var(--surface-1);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.auth-shell .input-wrap:hover { border-color: var(--border-hi); }
+.auth-shell .input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-lo);
+}
+.auth-shell .input-wrap.has-error { border-color: var(--danger); }
+.auth-shell .input-wrap.has-error:focus-within {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.15);
+}
+.auth-shell .input-wrap .leading {
+  flex-shrink: 0; padding: 0 12px 0 16px; color: var(--text-3);
+  display: flex; align-items: center;
+}
+.auth-shell .input-wrap input {
+  flex: 1; min-width: 0;
+  background: transparent;
+  border: none; outline: none;
+  padding: 14px 16px 14px 0;
+  font-family: var(--font-ui); font-size: 14.5px; color: var(--text-1);
+  letter-spacing: 0;
+}
+.auth-shell .input-wrap input::placeholder { color: var(--text-3); }
+.auth-shell .input-wrap .trailing {
+  padding: 0 14px; color: var(--text-3); cursor: pointer;
+  background: none; border: none; display: flex; align-items: center;
+  transition: color 0.15s;
+}
+.auth-shell .input-wrap .trailing:hover { color: var(--text-1); }
+
+/* Caps-lock + validation row */
+.auth-shell .field-meta {
+  display: flex; gap: 8px; align-items: center;
+  font-size: 11.5px; color: var(--text-3);
+  min-height: 14px;
+}
+.auth-shell .field-meta.warn { color: var(--warning, #fbbf24); }
+.auth-shell .field-meta.warn svg { color: var(--warning, #fbbf24); }
+.auth-shell .field-meta.error { color: var(--danger); }
+.auth-shell .field-meta.error svg { color: var(--danger); }
+.auth-shell .field-meta svg { width: 12px; height: 12px; }
+
+/* Server error banner */
+.auth-shell .form-error {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; margin-bottom: 18px;
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.25);
+  color: var(--danger); font-size: 13px; line-height: 1.45;
+}
+.auth-shell .form-error svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
+.auth-shell .form-error .reason { display: block; color: var(--text-2); margin-top: 4px; font-size: 12px; }
+
+/* Remember-me row */
+.auth-shell .form-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 8px 0 24px;
+  font-size: 13px;
+}
+.auth-shell .check {
+  display: inline-flex; align-items: center; gap: 9px;
+  color: var(--text-2); cursor: pointer; user-select: none;
+  position: relative;
+}
+.auth-shell .check .box {
+  width: 16px; height: 16px; border-radius: 5px;
+  border: 1.5px solid var(--border-hi);
+  background: var(--surface-1);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+.auth-shell .check input {
+  position: absolute; opacity: 0; pointer-events: none;
+  width: 0; height: 0;
+}
+.auth-shell .check input:checked + .box { background: var(--accent); border-color: var(--accent); }
+.auth-shell .check .box svg {
+  width: 11px; height: 11px; color: #fff; opacity: 0;
+  transition: opacity 0.15s;
+}
+.auth-shell .check input:checked + .box svg { opacity: 1; }
+.auth-shell .check:hover .box { border-color: var(--accent); }
+
+/* Buttons */
+.auth-shell .btn-submit {
+  width: 100%; padding: 14px 20px; border-radius: 12px;
+  background: var(--accent); color: #fff;
+  border: none; cursor: pointer;
+  font-family: var(--font-ui); font-weight: 600; font-size: 14.5px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 0 30px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s, background 0.15s, opacity 0.15s;
+}
+.auth-shell .btn-submit:hover:not(:disabled) {
+  background: var(--accent-hi); transform: translateY(-1px);
+}
+.auth-shell .btn-submit:active:not(:disabled) { transform: translateY(0); }
+.auth-shell .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+.auth-shell .btn-submit svg { width: 16px; height: 16px; }
+
+/* Divider */
+.auth-shell .divider {
+  display: flex; align-items: center; gap: 14px;
+  margin: 28px 0;
+  color: var(--text-3); font-size: 11.5px;
+  font-family: var(--font-mono); letter-spacing: 0.05em;
+}
+.auth-shell .divider::before,
+.auth-shell .divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--border-md);
+}
+
+/* QR / passkey-style secondary button */
+.auth-shell .btn-passkey {
+  width: 100%; padding: 13px 20px; border-radius: 12px;
+  background: transparent; color: var(--text-1);
+  border: 1px solid var(--border-md);
+  cursor: pointer;
+  font-family: var(--font-ui); font-weight: 600; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.auth-shell .btn-passkey:hover { border-color: var(--border-hi); background: var(--surface-1); }
+.auth-shell .btn-passkey svg { width: 17px; height: 17px; color: var(--accent-hi); }
+
+/* QR-mode container — keeps the existing QrLoginPanel inside the
+   form-wrap so it inherits the same width/centering. */
+.auth-shell .qr-mode {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: 16px;
+}
+.auth-shell .qr-back {
+  align-self: flex-start;
+  background: none; border: none; cursor: pointer; padding: 6px 8px; margin-left: -8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--text-2);
+  transition: color 0.15s;
+}
+.auth-shell .qr-back:hover { color: var(--text-1); }
+.auth-shell .qr-back svg { width: 14px; height: 14px; }
+
+/* Foot links */
+.auth-shell .form-foot {
+  margin-top: auto; padding-top: 36px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; color: var(--text-2);
+  flex-wrap: wrap; gap: 10px;
+}
+.auth-shell .form-foot .register-link {
+  color: var(--text-1); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.auth-shell .form-foot .register-link:hover { color: var(--accent-hi); }
+.auth-shell .form-foot .register-link svg { width: 14px; height: 14px; transition: transform 0.15s; }
+.auth-shell .form-foot .register-link:hover svg { transform: translateX(3px); }
+.auth-shell .form-foot .legal {
+  display: flex; gap: 14px;
+  font-size: 11.5px; color: var(--text-3); font-family: var(--font-mono);
+}
+.auth-shell .form-foot .legal a:hover { color: var(--text-2); }
+
+/* ───────────────────────────────────────────────────────────────────────
+   /forgot-password additions — multi-step UI
+   These selectors live on the same `.auth-shell` parent as login/register.
+   Only loaded paths are: panel-art .inbox, .progress, .pane, .code-grid,
+   .strength, .reqs, .success-mark, .form-top .back, plus the
+   `.panel-form.has-progress` modifier that disables the auto-margin
+   centring trick used on /login and /register.
+   ─────────────────────────────────────────────────────────────────────── */
+
+/* When a progress strip sits between form-top and form-wrap, the
+   form-top:margin-bottom:auto trick (used to vertically centre the
+   form on /login and /register) would push the progress strip down
+   and break the layout. The modifier turns the auto-margin off and
+   lets progress + form-wrap stack naturally; form-foot's own
+   margin-top:auto still pins it to the bottom. */
+.auth-shell .panel-form.has-progress .form-top { margin-bottom: 0; }
+
+/* Back link in form-top (replaces the brand-mobile slot for forgot). */
+.auth-shell .form-top .back {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--text-2); padding: 6px 10px; border-radius: 8px;
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font-ui); font-size: 13px;
+  transition: color 0.15s, background 0.15s;
+}
+.auth-shell .form-top .back:hover { color: var(--text-1); background: var(--surface-1); }
+.auth-shell .form-top .back svg { width: 14px; height: 14px; transition: transform 0.15s; }
+.auth-shell .form-top .back:hover svg { transform: translateX(-3px); }
+
+/* ── Inbox preview (panel-art content) ─────────────────────────────── */
+.auth-shell .inbox {
+  position: relative;
+  width: 100%; max-width: 380px;
+  margin-top: 4px;
+}
+.auth-shell .inbox-card {
+  position: relative;
+  background: var(--surface-2);
+  border: 1px solid var(--border-md);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.auth-shell .inbox-card.peek {
+  position: absolute; left: 18px; right: 18px;
+  padding: 14px 18px;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.auth-shell .inbox-card.peek-1 { top: -10px; left: 14px; right: 14px; opacity: 0.45; }
+.auth-shell .inbox-card.peek-2 { top: -22px; left: 28px; right: 28px; opacity: 0.22; }
+.auth-shell .inbox-card.top {
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  z-index: 2;
+}
+.auth-shell .inbox-card.top::before {
+  content: ""; position: absolute; top: 14px; left: -1px;
+  width: 3px; height: calc(100% - 28px);
+  background: var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 12px var(--accent-glow);
+  animation: auth-pulseBar 2.4s ease-in-out infinite;
+}
+@keyframes auth-pulseBar {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+.auth-shell .inbox-avatar {
+  flex-shrink: 0;
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hi));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  box-shadow: 0 0 16px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: -0.02em;
+}
+.auth-shell .inbox-card.peek .inbox-avatar {
+  background: var(--surface-3); box-shadow: none; color: var(--text-3);
+}
+.auth-shell .inbox-body { flex: 1; min-width: 0; }
+.auth-shell .inbox-row1 {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; margin-bottom: 4px;
+}
+.auth-shell .inbox-from { font-weight: 600; font-size: 13.5px; color: var(--text-1); }
+.auth-shell .inbox-time {
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--accent);
+  letter-spacing: 0.05em; flex-shrink: 0;
+}
+.auth-shell .inbox-card.peek .inbox-time { color: var(--text-3); }
+.auth-shell .inbox-subj {
+  font-size: 13px; color: var(--text-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-bottom: 10px;
+}
+.auth-shell .inbox-subj b { color: var(--text-1); font-weight: 600; }
+.auth-shell .inbox-code {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 8px;
+  background: var(--accent-lo);
+  border: 1px dashed rgba(91, 124, 246, 0.35);
+}
+.auth-shell .inbox-code .lbl {
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em;
+  color: var(--accent-hi); text-transform: uppercase;
+}
+.auth-shell .inbox-code .digits {
+  font-family: var(--font-mono); font-weight: 600;
+  font-size: 17px; letter-spacing: 0.22em; color: var(--text-1);
+}
+.auth-shell .env-cap {
+  margin-top: 18px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-3);
+  letter-spacing: 0.04em;
+  display: flex; align-items: center; gap: 6px;
+}
+.auth-shell .env-cap::before {
+  content: ""; width: 14px; height: 1px; background: var(--text-3);
+}
+
+/* ── Progress strip (3 steps) ──────────────────────────────────────── */
+.auth-shell .progress {
+  margin: 36px auto 0; max-width: 460px; width: 100%;
+  display: flex; align-items: center; gap: 10px;
+}
+.auth-shell .progress .step {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.auth-shell .progress .step-bar {
+  width: 100%; height: 3px; border-radius: 2px;
+  background: var(--surface-2); overflow: hidden;
+  position: relative;
+}
+.auth-shell .progress .step-bar::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hi));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.auth-shell .progress .step.done .step-bar::after { transform: scaleX(1); }
+.auth-shell .progress .step.active .step-bar::after {
+  transform: scaleX(0.4);
+  animation: auth-stepBreath 1.6s infinite;
+}
+@keyframes auth-stepBreath {
+  0%, 100% { transform: scaleX(0.4); }
+  50%      { transform: scaleX(0.7); }
+}
+.auth-shell .progress .step-meta {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em;
+  color: var(--text-3);
+  width: 100%;
+  transition: color 0.25s;
+}
+.auth-shell .progress .step.active .step-meta,
+.auth-shell .progress .step.done .step-meta { color: var(--text-1); }
+.auth-shell .progress .step-num {
+  width: 18px; height: 18px; border-radius: 5px;
+  background: var(--surface-2); border: 1px solid var(--border-md);
+  color: var(--text-3); font-size: 10px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all 0.25s;
+}
+.auth-shell .progress .step.active .step-num {
+  background: var(--accent-lo); border-color: var(--accent);
+  color: var(--accent-hi);
+  box-shadow: 0 0 0 3px rgba(91, 124, 246, 0.10);
+}
+.auth-shell .progress .step.done .step-num {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.auth-shell .progress .step.done .step-num svg { width: 10px; height: 10px; }
+
+/* ── Adjacent form-wrap padding when a progress strip precedes it ───── */
+.auth-shell .progress + .form-wrap { padding: 36px 0 24px; }
+
+/* ── Pane (animated step transitions) ──────────────────────────────── */
+.auth-shell .pane { display: none; flex-direction: column; }
+.auth-shell .pane.on {
+  display: flex;
+  animation: auth-paneIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes auth-paneIn {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Field-label badges (strength/match indicators) ────────────────── */
+.auth-shell .field-label .badge {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.05em; padding: 2px 7px; border-radius: 5px;
+  transition: all 0.2s;
+}
+.auth-shell .field-label .badge.ok {
+  color: var(--online);
+  background: rgba(34, 197, 94, 0.10);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+.auth-shell .field-label .badge.warn {
+  color: var(--warning, #fbbf24);
+  background: rgba(251, 191, 36, 0.10);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+.auth-shell .field-label .badge.err {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.10);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
+
+/* ── Code grid (6-cell OTP) ────────────────────────────────────────── */
+.auth-shell .code-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+  margin: 6px 0 12px;
+}
+.auth-shell .code-grid input {
+  width: 100%; min-width: 0;
+  text-align: center;
+  font-family: var(--font-mono); font-weight: 600;
+  font-size: 26px; color: var(--text-1);
+  background: var(--surface-1);
+  border: 1px solid var(--border-md);
+  border-radius: 12px;
+  height: 64px;
+  outline: none;
+  caret-color: var(--accent);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  -moz-appearance: textfield;
+}
+.auth-shell .code-grid input::-webkit-outer-spin-button,
+.auth-shell .code-grid input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.auth-shell .code-grid input:hover { border-color: var(--border-hi); }
+.auth-shell .code-grid input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-lo);
+}
+.auth-shell .code-grid input.filled {
+  background: var(--accent-lo);
+  border-color: var(--accent);
+}
+.auth-shell .code-grid.shake { animation: auth-shake 0.4s; }
+@keyframes auth-shake {
+  0%, 100%  { transform: translateX(0); }
+  20%, 60%  { transform: translateX(-6px); }
+  40%, 80%  { transform: translateX(6px); }
+}
+.auth-shell .code-grid.error input {
+  border-color: var(--danger); background: rgba(248, 113, 113, 0.08);
+}
+.auth-shell .code-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 4px; margin-bottom: 24px;
+  font-size: 12.5px; color: var(--text-2);
+  flex-wrap: wrap; gap: 6px;
+}
+.auth-shell .code-meta b { color: var(--text-1); }
+.auth-shell .code-meta .resend {
+  font-weight: 600; color: var(--accent-hi); cursor: pointer;
+  background: none; border: none; padding: 0;
+  font-family: var(--font-ui); font-size: 12.5px;
+}
+.auth-shell .code-meta .resend:hover:not(:disabled) {
+  color: var(--accent); text-decoration: underline;
+}
+.auth-shell .code-meta .resend:disabled { color: var(--text-3); cursor: not-allowed; }
+
+/* Mobile: single row of 6 cells gets cramped — shrink the cell height
+   and the digit font so the whole grid fits a 320-360px viewport. */
+@media (max-width: 480px) {
+  .auth-shell .code-grid { gap: 6px; }
+  .auth-shell .code-grid input { height: 52px; font-size: 22px; border-radius: 10px; }
+}
+
+/* ── Password strength meter ────────────────────────────────────────── */
+.auth-shell .strength {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  margin-top: 4px;
+}
+.auth-shell .strength span {
+  height: 3px; border-radius: 2px; background: var(--surface-3);
+  transition: background 0.25s;
+}
+.auth-shell .strength[data-level="1"] span:nth-child(-n+1) { background: var(--danger); }
+.auth-shell .strength[data-level="2"] span:nth-child(-n+2) { background: var(--warning, #fbbf24); }
+.auth-shell .strength[data-level="3"] span:nth-child(-n+3) { background: var(--accent-hi); }
+.auth-shell .strength[data-level="4"] span                  { background: var(--online); }
+
+/* ── Password requirements list ────────────────────────────────────── */
+.auth-shell .reqs {
+  margin: 12px 0 18px; padding: 14px 16px;
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 10px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px;
+  list-style: none;
+}
+.auth-shell .reqs li {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--text-3);
+  transition: color 0.2s;
+}
+.auth-shell .reqs li.ok { color: var(--online); }
+.auth-shell .reqs li .dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 1.5px solid var(--text-3);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.auth-shell .reqs li.ok .dot {
+  background: var(--online); border-color: var(--online);
+}
+.auth-shell .reqs li.ok .dot::after {
+  content: ""; width: 4px; height: 6px;
+  border: solid #fff; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+@media (max-width: 480px) {
+  .auth-shell .reqs { grid-template-columns: 1fr; gap: 6px 0; padding: 12px 14px; }
+}
+
+/* ── Step 4: success ───────────────────────────────────────────────── */
+.auth-shell .pane-done { text-align: center; padding-top: 16px; }
+.auth-shell .success-mark {
+  width: 80px; height: 80px; border-radius: 24px;
+  margin: 0 auto 28px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hi));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: #fff;
+  animation: auth-popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.auth-shell .success-mark svg { width: 36px; height: 36px; }
+@keyframes auth-popIn {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: none; }
+}
+.auth-shell .pane-done h1 { margin-bottom: 14px; }
+.auth-shell .pane-done .form-sub { margin-bottom: 32px; }
+.auth-shell .pane-done .summary {
+  display: flex; align-items: center; gap: 12px; justify-content: center;
+  padding: 12px 18px; border-radius: 10px;
+  background: var(--surface-1); border: 1px solid var(--border);
+  font-size: 13px; color: var(--text-2);
+  margin: 0 auto 28px; max-width: 100%;
+  flex-wrap: wrap;
+}
+.auth-shell .pane-done .summary svg { width: 14px; height: 14px; color: var(--online); flex-shrink: 0; }
+.auth-shell .pane-done .summary b { color: var(--text-1); font-weight: 600; }
+
+/* Foot alt-link (used on /forgot-password — slightly different from
+   the register-link; smaller ↦ inline arrow, no underline transform). */
+.auth-shell .form-foot .alt-link {
+  color: var(--text-1); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: color 0.15s;
+}
+.auth-shell .form-foot .alt-link:hover { color: var(--accent-hi); }
+
+/* Multi-line agreement checkbox (used on /register). The base .check
+   centers a single-line label; for an inline-link sentence that wraps
+   we anchor the box to the first text line and let the rest flow. */
+.auth-shell .check.check-agree {
+  align-items: flex-start;
+  font-size: 12.5px; line-height: 1.5;
+  color: var(--text-2);
+}
+.auth-shell .check.check-agree .box { margin-top: 2px; }
+.auth-shell .check.check-agree .agree-text { flex: 1; }
+.auth-shell .check.check-agree .agree-text a {
+  color: var(--accent-hi); font-weight: 500;
+}
+.auth-shell .check.check-agree .agree-text a:hover {
+  color: var(--accent); text-decoration: underline;
+}
+.auth-shell .agree-error {
+  margin: -10px 0 18px 26px;
+  font-size: 11.5px; color: var(--danger);
+  display: flex; align-items: center; gap: 6px;
+}
+.auth-shell .agree-error svg { width: 12px; height: 12px; }
+
+/* Tiny phones — collapse foot legal under register link, tighten paddings. */
+@media (max-width: 480px) {
+  .auth-shell .form-foot {
+    flex-direction: column; align-items: stretch; gap: 14px;
+  }
+  .auth-shell .form-foot .legal { justify-content: flex-start; }
+  .auth-shell .form-wrap h1 { font-size: clamp(26px, 8vw, 32px); }
+  .auth-shell .form-sub { margin-bottom: 24px; font-size: 14px; }
+}

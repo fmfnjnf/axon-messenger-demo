@@ -1,0 +1,1524 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Settings page — design contract for /settings.
+   Every selector nests under `.settings-shell` so generic class names
+   (.s-card, .s-field, .s-hero, .s-sb-link …) cannot leak elsewhere.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.settings-shell {
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  background: var(--bg);
+  min-width: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.settings-shell ::selection { background: var(--accent); color: #fff; }
+.settings-shell button { font-family: inherit; }
+
+/* ── Outer layout ──────────────────────────────────────────────────────── */
+
+/* Desktop split: sidebar + main. On mobile we drop the grid and let the
+   absolute .pane-nav / .pane-content rules from index.css drive the
+   slide-in behavior — same idiom used today, no regression. */
+.settings-shell .s-grid {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+@media (max-width: 767px) {
+  .settings-shell .s-grid { display: block; flex: 1; min-height: 0; }
+}
+
+/* ── Sidebar (desktop only) ────────────────────────────────────────────── */
+.settings-shell .s-sidebar {
+  background: var(--bg-2);
+  border-right: 1px solid var(--border);
+  width: 280px;
+  flex-shrink: 0;
+  padding: 24px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+}
+
+.settings-shell .s-sb-top {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 8px;
+}
+.settings-shell .s-sb-brand-mark {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hi));
+  box-shadow: 0 0 20px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.settings-shell .s-sb-brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.04em;
+  color: var(--text-1);
+}
+
+.settings-shell .s-sb-back {
+  margin: 4px 6px 0;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; border: 0;
+  color: var(--text-3);
+  font-size: 12.5px;
+  padding: 8px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+  align-self: flex-start;
+}
+.settings-shell .s-sb-back svg { width: 14px; height: 14px; transition: transform 0.15s; }
+.settings-shell .s-sb-back:hover { color: var(--text-1); background: var(--surface-1); }
+.settings-shell .s-sb-back:hover svg { transform: translateX(-2px); }
+
+.settings-shell .s-sb-section {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 10px 12px 6px;
+  margin-top: 2px;
+}
+
+.settings-shell .s-sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-shell .s-sb-link {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%;
+  background: transparent; border: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+  text-align: left;
+  position: relative;
+  transition: background 0.15s, color 0.15s;
+}
+.settings-shell .s-sb-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+.settings-shell .s-sb-link .lbl { flex: 1; }
+.settings-shell .s-sb-link:hover { background: var(--surface-1); color: var(--text-1); }
+.settings-shell .s-sb-link.is-active { background: var(--accent-lo); color: var(--text-1); }
+.settings-shell .s-sb-link.is-active::before {
+  content: "";
+  position: absolute;
+  left: -1px; top: 8px; bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.settings-shell .s-sb-link.danger { color: var(--danger); }
+.settings-shell .s-sb-link.danger:hover {
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--danger);
+}
+
+.settings-shell .s-sb-spacer { flex: 1; }
+
+.settings-shell .s-sb-foot {
+  display: flex; align-items: center; gap: 10px;
+  border-top: 1px solid var(--border);
+  margin: 0 -16px;
+  padding: 14px 22px;
+}
+.settings-shell .s-sb-foot-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #c084fc);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.settings-shell .s-sb-foot-avatar img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.settings-shell .s-sb-foot-meta { flex: 1; min-width: 0; }
+.settings-shell .s-sb-foot-name {
+  display: block;
+  font-size: 13px; font-weight: 600; color: var(--text-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.settings-shell .s-sb-foot-handle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: block;
+}
+.settings-shell .s-sb-foot-pip {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--online);
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+  flex-shrink: 0;
+}
+
+/* ── Main column ───────────────────────────────────────────────────────── */
+.settings-shell .s-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+/* Crumb header — sits above the content area on desktop. Mobile hides it
+   in favor of the page H1 only (less chrome on a small screen). */
+.settings-shell .s-crumb-bar {
+  display: flex; align-items: center;
+  gap: 14px;
+  padding: 16px 36px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(11, 16, 32, 0.6), transparent 80%);
+  position: sticky; top: 0;
+  z-index: 5;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.settings-shell .s-crumb {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+.settings-shell .s-crumb b { color: var(--text-1); font-weight: 600; }
+.settings-shell .s-crumb svg { width: 12px; height: 12px; }
+
+@media (max-width: 767px) {
+  .settings-shell .s-crumb-bar { display: none; }
+}
+
+.settings-shell .s-content {
+  padding: 36px 48px 96px;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+@media (max-width: 920px) {
+  .settings-shell .s-content { padding: 28px 24px 96px; max-width: 100%; }
+}
+@media (max-width: 640px) {
+  .settings-shell .s-content { padding: 22px 16px 96px; }
+}
+
+.settings-shell .s-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-hi);
+  letter-spacing: 0.04em;
+  margin: 0 0 12px;
+}
+.settings-shell .s-eyebrow::before { content: "// "; opacity: 0.6; }
+
+.settings-shell .s-h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 38px;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text-1);
+}
+@media (max-width: 920px) { .settings-shell .s-h1 { font-size: 30px; } }
+@media (max-width: 640px) { .settings-shell .s-h1 { font-size: 26px; } }
+
+.settings-shell .s-sub {
+  color: var(--text-2);
+  font-size: 15px;
+  margin: 0 0 32px;
+  max-width: 560px;
+  line-height: 1.55;
+}
+@media (max-width: 920px) { .settings-shell .s-sub { font-size: 14px; margin-bottom: 26px; } }
+
+/* ── Identity hero ─────────────────────────────────────────────────────── */
+.settings-shell .s-hero {
+  position: relative;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  border: 1px solid var(--border-md);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.settings-shell .s-hero-cover {
+  position: relative;
+  height: 120px;
+  background:
+    radial-gradient(ellipse 60% 80% at 20% 50%, rgba(91, 124, 246, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 70% at 80% 50%, rgba(123, 150, 248, 0.30) 0%, transparent 60%),
+    var(--surface-3);
+  background-size: cover;
+  background-position: center;
+}
+/* When an uploaded cover is present, the inline `style` sets a
+   `background-image: url(...)` on top of the gradient layers. We swap
+   to a single image fill so the photo doesn't fight the gradient. */
+.settings-shell .s-hero-cover.has-photo {
+  background-color: var(--surface-3);
+  background-blend-mode: normal;
+}
+.settings-shell .s-hero-cover.has-photo::after {
+  /* Subtle bottom shadow so the avatar's white border reads against
+     bright photos (sunset / sky uploads etc.). */
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, transparent 60%, rgba(8, 12, 22, 0.45) 100%);
+  pointer-events: none;
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+.settings-shell .s-hero-cover:not(.has-photo)::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 80%);
+          mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 80%);
+  pointer-events: none;
+}
+
+/* Cover-edit button — bottom-right of the hero cover. Glass treatment
+   so it reads against bright OR dark photos uniformly. */
+.settings-shell .s-hero-cover-edit {
+  position: absolute;
+  bottom: 12px; right: 14px;
+  z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(8, 12, 22, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-md);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.settings-shell .s-hero-cover-edit:hover:not(:disabled) {
+  background: rgba(20, 26, 38, 0.85);
+  border-color: var(--border-hi);
+}
+.settings-shell .s-hero-cover-edit:disabled { opacity: 0.7; cursor: progress; }
+.settings-shell .s-hero-cover-edit svg { width: 13px; height: 13px; }
+.settings-shell .s-hero-cover-edit .spin {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  animation: s-spin 0.7s linear infinite;
+}
+@media (max-width: 720px) {
+  .settings-shell .s-hero-cover-edit {
+    bottom: 10px; right: 10px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+  /* Hide the label on very small screens — keep just the icon. */
+  .settings-shell .s-hero-cover-edit span { display: none; }
+}
+
+.settings-shell .s-hero-body {
+  padding: 0 28px 24px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 22px;
+  align-items: end;
+}
+@media (max-width: 720px) {
+  .settings-shell .s-hero-body {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 20px 22px;
+  }
+  .settings-shell .s-hero-cover { height: 96px; }
+}
+
+.settings-shell .s-avatar-wrap {
+  position: relative;
+  margin-top: -56px;
+  width: 120px; height: 120px;
+}
+@media (max-width: 720px) {
+  .settings-shell .s-avatar-wrap { margin: -56px auto 0; }
+}
+.settings-shell .s-avatar {
+  width: 120px; height: 120px;
+  border-radius: 28px;
+  border: 4px solid var(--surface-1);
+  background: linear-gradient(135deg, #5b7cf6, #c084fc);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: -0.04em;
+  box-shadow: 0 12px 30px -8px rgba(91, 124, 246, 0.5);
+  overflow: hidden;
+}
+.settings-shell .s-avatar img {
+  width: 100%; height: 100%; object-fit: cover;
+  display: block;
+}
+.settings-shell .s-avatar-pip {
+  position: absolute;
+  bottom: 6px; right: 6px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--online);
+  border: 4px solid var(--surface-1);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+.settings-shell .s-avatar-edit {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 3px solid var(--surface-1);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.settings-shell .s-avatar-edit:hover:not(:disabled) { background: var(--accent); }
+.settings-shell .s-avatar-edit:disabled { opacity: 0.6; cursor: progress; }
+.settings-shell .s-avatar-edit svg { width: 14px; height: 14px; }
+.settings-shell .s-avatar-edit .spin {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  animation: s-spin 0.7s linear infinite;
+}
+@keyframes s-spin { to { transform: rotate(360deg); } }
+
+.settings-shell .s-hero-id { padding-bottom: 4px; min-width: 0; }
+@media (max-width: 720px) { .settings-shell .s-hero-id { text-align: center; } }
+.settings-shell .s-hero-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--text-1);
+}
+@media (max-width: 720px) {
+  .settings-shell .s-hero-name { font-size: 22px; justify-content: center; flex-wrap: wrap; }
+}
+.settings-shell .s-hero-name .verified {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0;
+}
+.settings-shell .s-hero-name .verified svg { width: 10px; height: 10px; }
+
+.settings-shell .s-hero-handle {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-2);
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) { .settings-shell .s-hero-handle { justify-content: center; } }
+.settings-shell .s-hero-handle .pip {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--online);
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+  display: inline-block;
+}
+.settings-shell .s-hero-online {
+  color: var(--online);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.settings-shell .s-hero-meta {
+  margin-top: 12px;
+  display: flex; gap: 18px; flex-wrap: wrap;
+  font-size: 12.5px; color: var(--text-3);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+@media (max-width: 720px) {
+  .settings-shell .s-hero-meta { gap: 12px; font-size: 11.5px; justify-content: center; }
+}
+.settings-shell .s-hero-meta span {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.settings-shell .s-hero-meta b { color: var(--text-1); font-weight: 600; }
+
+/* ── Card ──────────────────────────────────────────────────────────────── */
+.settings-shell .s-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.settings-shell .s-card.danger { border-color: rgba(248, 113, 113, 0.20); }
+
+.settings-shell .s-card-head {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.settings-shell .s-card-head.no-border { border-bottom: 0; }
+.settings-shell .s-card-icon {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent-hi);
+}
+.settings-shell .s-card-icon.danger {
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--danger);
+}
+.settings-shell .s-card-icon svg { width: 17px; height: 17px; }
+.settings-shell .s-card-head-text { flex: 1; min-width: 0; }
+.settings-shell .s-card-head-text h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+.settings-shell .s-card-head-text p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.settings-shell .s-card-body {
+  padding: 22px 24px;
+  display: flex; flex-direction: column;
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .settings-shell .s-card-head { padding: 18px 20px 14px; gap: 12px; }
+  .settings-shell .s-card-body { padding: 18px 20px 22px; }
+  .settings-shell .s-card-head-text h3 { font-size: 14.5px; }
+}
+
+/* ── Field ─────────────────────────────────────────────────────────────── */
+.settings-shell .s-field {
+  display: flex; flex-direction: column;
+  gap: 8px;
+}
+.settings-shell .s-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 560px) { .settings-shell .s-field-row { grid-template-columns: 1fr; } }
+.settings-shell .s-field-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+.settings-shell .s-field-label .meter {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.settings-shell .s-field-label .meter b { color: var(--text-1); font-weight: 600; }
+.settings-shell .s-field-help {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.settings-shell .s-input-wrap {
+  position: relative;
+  display: flex; align-items: center;
+  border: 1px solid var(--border-md);
+  border-radius: 11px;
+  background: var(--bg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.settings-shell .s-input-wrap:hover { border-color: var(--border-hi); }
+.settings-shell .s-input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-lo);
+}
+.settings-shell .s-input-wrap.ok { border-color: rgba(34, 197, 94, 0.40); }
+.settings-shell .s-input-wrap.ok:focus-within { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.10); }
+.settings-shell .s-input-wrap.err { border-color: rgba(248, 113, 113, 0.50); }
+.settings-shell .s-input-wrap.err:focus-within { box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.10); }
+
+.settings-shell .s-input-wrap .leading {
+  flex-shrink: 0;
+  padding: 0 10px 0 14px;
+  color: var(--text-3);
+  display: flex; align-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.settings-shell .s-input-wrap .leading svg { width: 15px; height: 15px; }
+.settings-shell .s-input-wrap input,
+.settings-shell .s-input-wrap textarea {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  /* Symmetric horizontal padding so the cursor / placeholder isn't
+     flush against the left border on plain inputs (no leading slot).
+     Inputs that DO have a leading slot zero out padding-left below
+     so the leading element provides the offset instead. */
+  padding: 12px 14px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text-1);
+  resize: none;
+}
+.settings-shell .s-input-wrap .leading + input,
+.settings-shell .s-input-wrap .leading + textarea { padding-left: 0; }
+.settings-shell .s-input-wrap input::placeholder,
+.settings-shell .s-input-wrap textarea::placeholder { color: var(--text-3); }
+.settings-shell .s-input-wrap input.code-in {
+  letter-spacing: 0.45em;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  text-align: center;
+}
+.settings-shell .s-input-wrap .trailing {
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 6px;
+}
+.settings-shell .s-input-wrap .trailing.ok { color: var(--online); }
+.settings-shell .s-input-wrap .trailing svg { width: 13px; height: 13px; }
+
+/* iOS zoom-prevention: index.css already bumps inputs to 16px on
+   ≤767px globally, but we restate the explicit value here so the
+   field height stays predictable on the lighter visual set. */
+@media (max-width: 640px) {
+  .settings-shell .s-input-wrap input,
+  .settings-shell .s-input-wrap textarea {
+    font-size: 16px;
+    padding-top: 14px; padding-bottom: 14px;
+  }
+}
+
+/* ── Field status (username availability, password feedback) ───────────── */
+.settings-shell .s-status {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px;
+  margin-top: 4px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+.settings-shell .s-status svg { width: 13px; height: 13px; flex-shrink: 0; }
+.settings-shell .s-status.ok { color: var(--online); }
+.settings-shell .s-status.err { color: var(--danger); }
+
+/* ── Buttons ───────────────────────────────────────────────────────────── */
+.settings-shell .s-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 18px;
+  height: 40px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+}
+.settings-shell .s-btn:active:not(:disabled) { transform: scale(0.97); }
+.settings-shell .s-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.settings-shell .s-btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.settings-shell .s-btn-primary:hover:not(:disabled) { background: var(--accent-hi); }
+.settings-shell .s-btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+  border-color: var(--border-md);
+}
+.settings-shell .s-btn-ghost:hover:not(:disabled) {
+  color: var(--text-1);
+  border-color: var(--border-hi);
+}
+.settings-shell .s-btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: rgba(248, 113, 113, 0.32);
+}
+.settings-shell .s-btn-danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.48);
+}
+.settings-shell .s-btn-link {
+  background: transparent;
+  border: 0;
+  color: var(--accent-hi);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 0;
+  align-self: flex-start;
+  transition: color 0.15s;
+}
+.settings-shell .s-btn-link:hover { color: var(--text-1); text-decoration: underline; }
+
+.settings-shell .s-btn-row {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ── QR / install callout ──────────────────────────────────────────────── */
+.settings-shell .s-callout {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--accent-lo);
+  border: 1px solid var(--accent-glow);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text-1);
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+.settings-shell .s-callout:hover {
+  background: rgba(91, 124, 246, 0.18);
+  border-color: rgba(91, 124, 246, 0.45);
+}
+.settings-shell .s-callout:active { transform: scale(0.99); }
+.settings-shell .s-callout-icon {
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px -6px var(--accent-glow);
+}
+.settings-shell .s-callout-icon svg { width: 18px; height: 18px; }
+.settings-shell .s-callout-text { flex: 1; min-width: 0; }
+.settings-shell .s-callout-title {
+  font-size: 14px; font-weight: 600; color: var(--text-1);
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+  margin: 0;
+}
+.settings-shell .s-callout-sub {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.settings-shell .s-callout-chevron {
+  flex-shrink: 0;
+  color: var(--accent-hi);
+  opacity: 0.7;
+}
+.settings-shell .s-callout-chevron svg { width: 14px; height: 14px; }
+
+/* Plain (non-CTA) install row — uses surface-1 instead of accent tint
+   so it doesn't compete with the QR callout in the same panel. */
+.settings-shell .s-callout.plain {
+  background: var(--surface-2);
+  border-color: var(--border-md);
+}
+.settings-shell .s-callout.plain:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+}
+.settings-shell .s-callout.plain .s-callout-icon {
+  background: var(--accent-lo);
+  color: var(--accent-hi);
+  box-shadow: none;
+  border: 1px solid var(--accent-glow);
+}
+
+/* ── Sessions ─────────────────────────────────────────────────────────── */
+.settings-shell .s-sessions { display: flex; flex-direction: column; gap: 10px; }
+.settings-shell .s-session {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--border-md);
+  border-radius: 12px;
+  background: var(--bg);
+  transition: border-color 0.15s, background 0.15s;
+}
+.settings-shell .s-session.current {
+  border-color: var(--accent-glow);
+  background: var(--accent-lo);
+}
+.settings-shell .s-session-icon {
+  width: 44px; height: 44px;
+  border-radius: 11px;
+  background: var(--surface-3);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-1);
+}
+.settings-shell .s-session.current .s-session-icon {
+  background: var(--accent);
+  color: #fff;
+}
+.settings-shell .s-session-icon svg { width: 19px; height: 19px; }
+.settings-shell .s-session-meta { min-width: 0; }
+.settings-shell .s-session-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-1);
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap;
+}
+.settings-shell .s-session-now {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(91, 124, 246, 0.18);
+  color: var(--accent-hi);
+  border: 1px solid var(--accent-glow);
+  white-space: nowrap;
+}
+.settings-shell .s-session-sub {
+  font-size: 11.5px;
+  color: var(--text-3);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap;
+}
+.settings-shell .s-session-sub .sep { opacity: 0.5; }
+.settings-shell .s-session-revoke {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  background: transparent;
+  border: 0;
+  color: var(--text-3);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.settings-shell .s-session-revoke:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.10);
+  color: var(--danger);
+}
+.settings-shell .s-session-revoke:disabled { opacity: 0.4; cursor: not-allowed; }
+.settings-shell .s-session-revoke svg { width: 14px; height: 14px; }
+
+/* Skeleton sessions match the real session row shape so the layout
+   doesn't shift when data lands. */
+.settings-shell .s-session-skel {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--border-md);
+  border-radius: 12px;
+}
+
+/* ── Language list ─────────────────────────────────────────────────────── */
+.settings-shell .s-lang-list { display: flex; flex-direction: column; gap: 4px; }
+.settings-shell .s-lang-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+.settings-shell .s-lang-item:hover { background: var(--surface-2); }
+.settings-shell .s-lang-item.on {
+  background: var(--accent-lo);
+  border-color: var(--accent-glow);
+}
+.settings-shell .s-lang-flag { font-size: 22px; line-height: 1; }
+.settings-shell .s-lang-name {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.settings-shell .s-lang-name b {
+  font-weight: 500;
+  color: var(--text-1);
+  font-size: 14px;
+}
+.settings-shell .s-lang-native {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.settings-shell .s-lang-check {
+  color: var(--accent-hi);
+  display: flex; align-items: center;
+  visibility: hidden;
+}
+.settings-shell .s-lang-check svg { width: 16px; height: 16px; }
+.settings-shell .s-lang-item.on .s-lang-check { visibility: visible; }
+
+/* ── About-style tile grid (shared visual) ─────────────────────────────── */
+.settings-shell .s-about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 560px) { .settings-shell .s-about-grid { grid-template-columns: 1fr; } }
+
+/* ── Mobile sidebar (tile grid pre-tab) ────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Mobile redraws the sidebar as a full-screen tile grid.
+     Hide the desktop chrome (brand, back, footer) and replace with
+     a header + tap-to-open tiles. */
+  .settings-shell .s-sidebar {
+    width: 100%;
+    border-right: 0;
+    background: var(--bg);
+    padding: 20px 16px 28px;
+    gap: 16px;
+  }
+  .settings-shell .s-sb-top,
+  .settings-shell .s-sb-back,
+  .settings-shell .s-sb-foot { display: none; }
+  .settings-shell .s-sb-section { padding: 4px 4px 0; font-size: 10px; }
+
+  /* The old .s-mobile-head h1+subtitle ("Настройки / управление профилем")
+     was removed in favour of the .s-mobile-app-header bar at the top of the
+     shell — see definition below near the bottom of the mobile media query. */
+
+  .settings-shell .s-sb-nav { gap: 8px; }
+  .settings-shell .s-sb-link {
+    background: var(--surface-1);
+    border: 1px solid var(--border-md);
+    border-radius: 16px;
+    padding: 16px 16px;
+    color: var(--text-1);
+    gap: 14px;
+  }
+  .settings-shell .s-sb-link:hover { background: var(--surface-1); }
+  .settings-shell .s-sb-link.is-active {
+    background: var(--accent-lo);
+    border-color: var(--accent-glow);
+  }
+  .settings-shell .s-sb-link.is-active::before { display: none; }
+  .settings-shell .s-sb-link .lbl {
+    flex: 1; display: flex; flex-direction: column; gap: 2px;
+  }
+  .settings-shell .s-sb-link .lbl-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-1);
+    letter-spacing: -0.005em;
+  }
+  .settings-shell .s-sb-link .lbl-sub {
+    font-size: 11.5px;
+    color: var(--text-3);
+    line-height: 1.45;
+  }
+  .settings-shell .s-sb-link-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--surface-3);
+    color: var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .settings-shell .s-sb-link-icon svg { width: 18px; height: 18px; }
+  .settings-shell .s-sb-link.is-active .s-sb-link-icon {
+    background: var(--accent);
+    color: #fff;
+  }
+  .settings-shell .s-sb-link.danger {
+    background: rgba(248, 113, 113, 0.06);
+    border-color: rgba(248, 113, 113, 0.20);
+  }
+  .settings-shell .s-sb-link.danger .s-sb-link-icon {
+    background: rgba(248, 113, 113, 0.14);
+    color: var(--danger);
+  }
+  .settings-shell .s-sb-chevron {
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .settings-shell .s-sb-chevron svg { width: 16px; height: 16px; }
+}
+
+/* On desktop the link icon is small and inline — restore design baseline.
+   The inline <Icon> is a direct <svg> child of .s-sb-link; the bigger
+   tile icon lives wrapped in .s-sb-link-icon. So `> svg` targets only
+   the inline one without touching the tile icon or the chevron (which
+   is wrapped in a span). */
+@media (min-width: 768px) {
+  .settings-shell .s-sb-link-icon { display: none; }
+  .settings-shell .s-sb-link .lbl-sub { display: none; }
+  .settings-shell .s-sb-link .lbl-title { font-size: 14px; font-family: inherit; font-weight: 400; color: inherit; }
+  .settings-shell .s-sb-chevron { display: none; }
+  .settings-shell .s-mobile-app-header { display: none; }
+}
+@media (max-width: 767px) {
+  /* Hide the inline desktop icon — the tile icon (.s-sb-link-icon) is
+     the only one that should show on the mobile tile grid. Without
+     this rule each tile rendered two icons side by side. */
+  .settings-shell .s-sb-link > svg { display: none; }
+}
+
+/* ── Reduce motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .settings-shell *,
+  .settings-shell *::before,
+  .settings-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Mobile dashboard (settings-mobile.html design) ──────────────────────
+   The mobile sidebar is reorganized as: header → identity card →
+   account health (4-tile grid incl. Storage) → recent activity →
+   demoted nav row → diagnostic footer → sign-out. Desktop is unchanged
+   — the new sections are hidden by default and only opt in inside the
+   ≤767px media query. CSS `order` handles the visual flow on mobile so
+   the source order can stay backward-compatible with the desktop layout. */
+.settings-shell .s-identity-card,
+.settings-shell .s-health-section,
+.settings-shell .s-activity-section,
+.settings-shell .s-diagnostic-section { display: none; }
+
+@media (max-width: 767px) {
+  /* ── Section ordering on mobile ───────────────────────────── */
+  .settings-shell .s-identity-card      { order: 1; }
+  .settings-shell .s-health-section     { order: 2; }
+  .settings-shell .s-activity-section   { order: 3; }
+  .settings-shell .s-account-nav-wrap   { order: 4; }
+  .settings-shell .s-diagnostic-section { order: 5; }
+  .settings-shell .s-sb-spacer          { order: 6; }
+  .settings-shell .s-sb-link.danger     { order: 7; }
+
+  /* ── Mobile-only Settings page header (settings-mobile.html mockup)
+     [Back btn] [centered title] [invisible spacer]. The spacer is the
+     same dimensions as the back button so the title visually centers
+     under justify-content: space-between. The mockup also showed a
+     search icon in the spacer slot — intentionally omitted here per
+     scope; the slot stays as a balancer. */
+  .settings-shell .s-mobile-app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    flex-shrink: 0;
+  }
+  .settings-shell .s-mobile-app-header-btn,
+  .settings-shell .s-mobile-app-header-spacer {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-md);
+    background: rgba(20, 26, 38, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-2);
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .settings-shell .s-mobile-app-header-btn {
+    cursor: pointer;
+  }
+  .settings-shell .s-mobile-app-header-btn:hover,
+  .settings-shell .s-mobile-app-header-btn:active {
+    color: var(--text-1);
+    border-color: var(--border-hi, var(--border-md));
+    background: var(--surface-2, var(--surface-3));
+  }
+  .settings-shell .s-mobile-app-header-btn svg {
+    width: 16px; height: 16px;
+  }
+  .settings-shell .s-mobile-app-header-spacer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .settings-shell .s-mobile-app-header-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-2);
+  }
+
+  /* ── Identity card ──────────────────────────────────────────
+     `width: 100%` is explicit because the sidebar is position:absolute
+     on mobile (.pane-nav rule in index.css) and Safari occasionally
+     skips the implicit cross-axis stretch on flex children whose own
+     display is `flex` — the card would render shrink-to-fit otherwise. */
+  .settings-shell .s-identity-card {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%;
+    padding: 40px;
+    background: linear-gradient(180deg, rgba(91, 124, 246, 0.10), rgba(91, 124, 246, 0.02));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .settings-shell .s-identity-card::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(91, 124, 246, 0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .settings-shell .s-identity-avatar {
+    position: relative; flex-shrink: 0;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7a92ff 0%, #c084fc 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700; font-size: 18px;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(91, 124, 246, 0.30);
+    border: 2px solid var(--surface-1);
+    overflow: hidden;
+  }
+  .settings-shell .s-identity-avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .settings-shell .s-identity-pip {
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--online);
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 8px var(--online);
+  }
+  .settings-shell .s-identity-text {
+    flex: 1; min-width: 0;
+    position: relative;
+  }
+  .settings-shell .s-identity-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    color: var(--text-1);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .settings-shell .s-identity-meta {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-3);
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .settings-shell .s-identity-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--online);
+    box-shadow: 0 0 4px var(--online);
+    flex-shrink: 0;
+  }
+  .settings-shell .s-identity-edit {
+    position: relative;
+    padding: 7px 11px;
+    border-radius: 9px;
+    background: rgba(20, 26, 38, 0.7);
+    border: 1px solid var(--border-md);
+    color: var(--text-1);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.15s, transform 0.12s;
+    flex-shrink: 0;
+  }
+  .settings-shell .s-identity-edit:active {
+    background: var(--surface-3);
+    transform: scale(0.97);
+  }
+
+  /* ── Section label with live pulse dot ────────────────────── */
+  .settings-shell .s-section-live {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .settings-shell .s-section-live::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+  .settings-shell .s-section-pulse {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--online);
+    animation: s-pulse 1.6s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes s-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+  }
+
+  /* ── Health section + 2x2 tile grid ──────────────────────── */
+  .settings-shell .s-health-section { display: block; }
+  .settings-shell .s-health-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .settings-shell .s-tile {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 13px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, opacity 0.15s;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+    width: 100%;
+  }
+  .settings-shell .s-tile:active:not(:disabled) {
+    transform: scale(0.98);
+    border-color: var(--border-md);
+  }
+  .settings-shell .s-tile:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .settings-shell .s-tile.is-warn {
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), transparent), var(--surface-1);
+  }
+  .settings-shell .s-tile-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .settings-shell .s-tile-key {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .settings-shell .s-tile-status {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .settings-shell .s-tile-status.ok      { background: rgba(34, 197, 94, 0.14);  color: var(--online); }
+  .settings-shell .s-tile-status.warn    { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+  .settings-shell .s-tile-status.neutral { background: rgba(122, 146, 255, 0.12); color: var(--accent-hi); }
+  .settings-shell .s-tile-status svg     { width: 11px; height: 11px; }
+  .settings-shell .s-tile-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text-1);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .settings-shell .s-tile-value--small { font-size: 16px; }
+  .settings-shell .s-tile-unit {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--text-3);
+    margin-left: 4px;
+    letter-spacing: 0;
+  }
+  .settings-shell .s-tile-sub {
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: var(--text-3);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .settings-shell .s-tile-sub.warn { color: #f59e0b; }
+  .settings-shell .s-tile-progress {
+    margin-top: 8px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+  .settings-shell .s-tile-progress > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hi));
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* .s-storage-msg moved out of the mobile media query — see end of file.
+     Used by both the mobile health-grid Storage tile and the desktop
+     Storage card in the Devices tab, so it needs to apply on both widths. */
+
+  /* ── Activity feed ────────────────────────────────────────── */
+  .settings-shell .s-activity-section { display: block; }
+  .settings-shell .s-activity-list {
+    margin-top: 8px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .settings-shell .s-activity-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 12px; align-items: start;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-shell .s-activity-row:last-child { border-bottom: none; }
+  .settings-shell .s-activity-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(122, 146, 255, 0.10);
+    color: var(--accent-hi);
+    flex-shrink: 0;
+  }
+  .settings-shell .s-activity-icon.ok {
+    background: rgba(34, 197, 94, 0.10);
+    color: var(--online);
+  }
+  .settings-shell .s-activity-icon svg { width: 14px; height: 14px; }
+  .settings-shell .s-activity-text { min-width: 0; }
+  .settings-shell .s-activity-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-1);
+    line-height: 1.3;
+  }
+  .settings-shell .s-activity-meta {
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-3);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .settings-shell .s-activity-time {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-3);
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .settings-shell .s-activity-flag {
+    margin-top: 4px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(34, 197, 94, 0.10);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    color: var(--online);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── Diagnostic footer ──────────────────────────────────────
+     Same `width: 100%` rationale as .s-identity-card above:
+     `display: flex` children of an absolute-positioned sidebar can
+     skip implicit cross-axis stretch in Safari mobile. */
+  .settings-shell .s-diagnostic-section {
+    display: flex; flex-direction: column; gap: 8px;
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-3);
+  }
+  .settings-shell .s-diag-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+  }
+  .settings-shell .s-diag-key { color: var(--text-3); }
+  .settings-shell .s-diag-val { color: var(--text-2); font-weight: 500; }
+  .settings-shell .s-diag-val.ok { color: var(--online); }
+
+  /* ── Demote the Account nav to a compact 4-cell strip ────── */
+  .settings-shell .s-account-nav-wrap .s-sb-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 8px;
+    margin-top: 4px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link {
+    background: transparent;
+    border: none;
+    padding: 10px 4px;
+    border-radius: 10px;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-height: auto;
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link:hover,
+  .settings-shell .s-account-nav-wrap .s-sb-link:active {
+    background: var(--surface-3);
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link.is-active {
+    background: var(--accent-lo);
+    border: none;
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link-icon {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link-icon svg {
+    width: 14px; height: 14px;
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link .lbl {
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link .lbl-title {
+    font-size: 10.5px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .settings-shell .s-account-nav-wrap .s-sb-link .lbl-sub { display: none; }
+  .settings-shell .s-account-nav-wrap .s-sb-chevron       { display: none; }
+}
+
+/* ── Storage feedback toast (shared by mobile tile + desktop card) ──────── */
+.settings-shell .s-storage-msg {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  text-align: center;
+}
+.settings-shell .s-storage-msg.ok  { background: rgba(34, 197, 94, 0.10);  color: var(--online); }
+.settings-shell .s-storage-msg.err { background: rgba(248, 113, 113, 0.10); color: var(--danger); }
+
+/* ── Desktop-only Storage card (lives in Devices tab) ──────────────────────
+   Hidden on mobile because the mobile dashboard already exposes Storage as
+   a tile in the Account-health grid. Layout: stats + flexing progress bar
+   + Clear-cache button on a single row, with optional toast underneath. */
+.settings-shell .s-storage-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.settings-shell .s-storage-row-stats {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.settings-shell .s-storage-row-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text-1);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.settings-shell .s-storage-row-of {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0;
+}
+.settings-shell .s-storage-row-bar {
+  flex: 1;
+  min-width: 80px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.settings-shell .s-storage-row-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hi));
+  border-radius: 99px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 767px) {
+  .settings-shell .s-storage-card-desktop { display: none; }
+}

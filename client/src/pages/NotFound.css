@@ -1,0 +1,615 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   404 / NotFound page — design contract.
+   Every selector nests under `.notfound-shell` so the heavy use of
+   generic class names (.brand, .top, .ring, .visual, .digit …) cannot
+   leak into the rest of the app.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.notfound-shell {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text-1);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  /* Two soft far-corner orbs from the design — match the `radial-gradient`
+     stack on the body in 404.html. They sit on the outer surface so the
+     foreground content has its own opaque substrate. */
+  background-image:
+    radial-gradient(900px 600px at 80% -10%, rgba(91, 124, 246, 0.08), transparent),
+    radial-gradient(700px 500px at 5% 110%, rgba(192, 132, 252, 0.05), transparent);
+  overflow-y: auto;
+  /* Hard-clip horizontal so a single long trace item or path readout can
+     never push the layout sideways past the viewport. */
+  overflow-x: hidden;
+}
+.notfound-shell ::selection { background: var(--accent); color: #fff; }
+
+/* ── Top bar ──────────────────────────────────────────────────────────── */
+.notfound-shell .nf-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 36px;
+  flex-shrink: 0;
+}
+.notfound-shell .nf-brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+.notfound-shell .nf-brand-mark {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hi));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(91, 124, 246, 0.35);
+  flex-shrink: 0;
+}
+.notfound-shell .nf-brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.notfound-shell .nf-top-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 11px;
+  border: 1px solid var(--border-md);
+  border-radius: 99px;
+  background: rgba(8, 12, 22, 0.5);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.notfound-shell .nf-top-status .pip {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--warning);
+  box-shadow: 0 0 8px var(--warning);
+  animation: nf-pulse 1.6s infinite;
+}
+@keyframes nf-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ── Hero / wrap ──────────────────────────────────────────────────────── */
+.notfound-shell .nf-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 30px 36px 80px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 56px;
+  align-items: center;
+  /* `flex: 1 0 auto` (grow but never shrink below content) is the right
+     choice here, NOT plain `flex: 1` with `min-height: 0`. The latter
+     lets the wrap collapse below its content height, after which the
+     content paints OUTSIDE the wrap's box — and the .nf-trace footer
+     anchors to the wrap's box-bottom, not its content-bottom, so the
+     trace ends up overlapping the bottom of the suggestion grid on
+     mobile. With basis: auto + shrink: 0, the wrap is always at least
+     as tall as its content; on tall screens with short content it
+     still grows via `flex-grow: 1` so the trace sits at the viewport
+     bottom rather than floating mid-page. */
+  flex: 1 0 auto;
+  width: 100%;
+}
+@media (max-width: 920px) {
+  .notfound-shell .nf-wrap {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 20px 22px 60px;
+  }
+  .notfound-shell .nf-top { padding: 18px 22px; }
+  /* Visual leads on small screens — most users will scroll past the
+     hero anyway, and the neural graph is the most striking element. */
+  .notfound-shell .nf-visual { order: -1; }
+}
+
+/* ── Eyebrow + 404 code stack ─────────────────────────────────────────── */
+.notfound-shell .nf-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 11px;
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.22);
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600;
+  color: var(--danger);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+.notfound-shell .nf-eyebrow .pip {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.notfound-shell .nf-code-stack {
+  display: flex; align-items: baseline; gap: 14px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(110px, 18vw, 200px);
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  margin: 0 0 6px;
+}
+.notfound-shell .nf-digit {
+  background: linear-gradient(180deg, #eef0ff 0%, #6b7390 130%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+/* Outline-only middle "0" — feels like the missing/dead route in the
+   route list — the eye reads "the zero is hollow / the destination
+   doesn't exist". */
+.notfound-shell .nf-digit.middle {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--text-3);
+  background: none;
+}
+.notfound-shell .nf-glitch {
+  display: inline-block;
+  color: var(--accent-hi);
+  text-shadow: 2px 0 var(--danger), -2px 0 var(--accent);
+  animation: nf-glitch 4s infinite;
+}
+@keyframes nf-glitch {
+  0%, 92%, 100% {
+    transform: translate(0, 0);
+    text-shadow: 2px 0 var(--danger), -2px 0 var(--accent);
+  }
+  93% { transform: translate(-2px, 1px); text-shadow: 3px 0 var(--danger), -3px 0 var(--accent); }
+  94% { transform: translate(2px, -1px); text-shadow: -2px 0 var(--warning), 2px 0 var(--accent-hi); }
+  95% { transform: translate(-1px, 0); }
+}
+
+/* ── Title + lede ─────────────────────────────────────────────────────── */
+.notfound-shell .nf-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -0.03em;
+  margin: 14px 0 14px;
+  line-height: 1.05;
+  text-wrap: pretty;
+}
+.notfound-shell .nf-title em {
+  font-style: normal;
+  color: var(--accent-hi);
+}
+.notfound-shell .nf-lede {
+  font-size: 15.5px;
+  color: var(--text-2);
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0 0 28px;
+}
+
+/* ── Path readout ─────────────────────────────────────────────────────── */
+.notfound-shell .nf-path-row {
+  display: flex; align-items: center; gap: 0;
+  padding: 8px 4px 8px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-md);
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  margin: 0 0 28px;
+  max-width: 560px;
+  overflow: hidden;
+}
+.notfound-shell .nf-path-row .lbl {
+  color: var(--text-3);
+  margin-right: 10px;
+  flex-shrink: 0;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.notfound-shell .nf-path-row .url {
+  flex: 1; min-width: 0;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notfound-shell .nf-path-row .url .host { color: var(--text-3); }
+.notfound-shell .nf-path-row .url .strike {
+  color: var(--danger);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.notfound-shell .nf-path-row .copy {
+  flex-shrink: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text-3);
+  cursor: pointer;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit;
+  transition: background 0.12s, color 0.12s;
+}
+.notfound-shell .nf-path-row .copy:hover { color: var(--text-1); background: var(--surface-3); }
+.notfound-shell .nf-path-row .copy.copied { color: var(--online); }
+.notfound-shell .nf-path-row .copy svg { width: 14px; height: 14px; }
+
+/* ── Actions ──────────────────────────────────────────────────────────── */
+.notfound-shell .nf-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.notfound-shell .nf-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 18px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 14px;
+  text-decoration: none;
+  border: 1px solid var(--border-md);
+  color: var(--text-1);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  white-space: nowrap;
+}
+.notfound-shell .nf-btn:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+}
+.notfound-shell .nf-btn:active { transform: scale(0.98); }
+.notfound-shell .nf-btn svg { width: 14px; height: 14px; }
+.notfound-shell .nf-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(91, 124, 246, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.notfound-shell .nf-btn.primary:hover {
+  background: var(--accent-hi);
+  border-color: var(--accent-hi);
+}
+
+/* ── Suggestions ──────────────────────────────────────────────────────── */
+.notfound-shell .nf-suggest-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.notfound-shell .nf-suggest {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 560px;
+}
+@media (max-width: 480px) {
+  .notfound-shell .nf-suggest { grid-template-columns: 1fr; }
+}
+.notfound-shell .nf-suggest a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text-2);
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.notfound-shell .nf-suggest a:hover {
+  color: var(--text-1);
+  border-color: var(--border-hi);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+.notfound-shell .nf-suggest a svg {
+  width: 16px; height: 16px;
+  flex-shrink: 0;
+  color: var(--text-3);
+  transition: color 0.15s;
+}
+.notfound-shell .nf-suggest a:hover svg { color: var(--accent-hi); }
+.notfound-shell .nf-suggest a .lbl {
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+}
+.notfound-shell .nf-suggest a .arrow {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  transition: transform 0.15s, color 0.15s;
+}
+.notfound-shell .nf-suggest a:hover .arrow {
+  transform: translateX(2px);
+  color: var(--accent-hi);
+}
+
+/* ── Visual: neural graph with broken node ────────────────────────────── */
+.notfound-shell .nf-visual {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+}
+/* On stacked layouts (≤920px the visual moves above the copy with order:-1)
+   cap it tighter so it doesn't eat half the viewport before the headline.
+   At 320px width the un-capped square would be 320×320 — pushing all the
+   actual 404 messaging below the fold on a portrait phone. */
+@media (max-width: 920px) {
+  .notfound-shell .nf-visual { max-width: 360px; }
+}
+@media (max-width: 560px) {
+  .notfound-shell .nf-visual { max-width: 280px; }
+}
+@media (max-width: 380px) {
+  .notfound-shell .nf-visual { max-width: 240px; }
+}
+.notfound-shell .nf-visual svg {
+  width: 100%; height: 100%;
+  display: block;
+}
+.notfound-shell .nf-ring {
+  position: absolute; inset: 0;
+  border: 1px dashed var(--border-md);
+  border-radius: 50%;
+  animation: nf-spin 60s linear infinite;
+}
+.notfound-shell .nf-ring.r2 {
+  inset: 12%;
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+.notfound-shell .nf-ring.r3 {
+  inset: 24%;
+  animation-duration: 90s;
+}
+@keyframes nf-spin { to { transform: rotate(360deg); } }
+
+.notfound-shell .nf-node-label {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+  background: rgba(8, 12, 22, 0.85);
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: 0.04em;
+}
+.notfound-shell .nf-node-label.dead {
+  color: var(--danger);
+  border-color: rgba(248, 113, 113, 0.30);
+  background: rgba(40, 12, 22, 0.85);
+}
+.notfound-shell .nf-node-label .dot {
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--online);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.notfound-shell .nf-node-label.dead .dot {
+  background: var(--danger);
+  animation: nf-pulse 1s infinite;
+}
+
+.notfound-shell .nf-center-readout {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.notfound-shell .nf-center-readout .num {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--danger);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  /* Push the X down so it doesn't overlap the active center node of
+     the graph. 7px past 404.html's original 15px — the React port's
+     SVG renders slightly higher than the static HTML's, so the extra
+     offset re-centers it under the node visually. */
+  padding-top: 22px;
+}
+.notfound-shell .nf-center-readout .num svg { width: 22px; height: 22px; }
+.notfound-shell .nf-center-readout .lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+/* ── Footer trace ─────────────────────────────────────────────────────── */
+.notfound-shell .nf-trace {
+  border-top: 1px solid var(--border);
+  padding: 16px 36px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  background: rgba(8, 12, 22, 0.4);
+  flex-shrink: 0;
+}
+/* Each trace item is `<b>label</b>&nbsp;<value>`. The non-breaking
+   space already gives a visual gap; margin-right kept small as a
+   typographic nudge. white-space: nowrap on the item itself means the
+   item won't break mid-pair across lines (so "trace_id" never ends up
+   on row N and the hash on row N+1) — only the gaps between items are
+   eligible for wrapping. */
+.notfound-shell .nf-trace .item {
+  white-space: nowrap;
+}
+.notfound-shell .nf-trace .item b {
+  color: var(--text-2);
+  font-weight: 600;
+  margin-right: 2px;
+}
+.notfound-shell .nf-trace .ok { color: var(--online); }
+.notfound-shell .nf-trace .err { color: var(--danger); }
+.notfound-shell .nf-trace .copyright { margin-left: auto; }
+
+@media (max-width: 920px) {
+  .notfound-shell .nf-trace {
+    padding: 14px 22px;
+    gap: 14px;
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 560px) {
+  .notfound-shell .nf-trace .copyright { margin-left: 0; width: 100%; }
+}
+
+/* ── Comprehensive small-screen layout (≤560px) ───────────────────────── */
+@media (max-width: 560px) {
+  /* Top bar tightens — the brand stays full-size, status pill shrinks
+     and the brand-name ledger is allowed to shorten so the row never
+     overflows on a 360-px viewport. */
+  .notfound-shell .nf-top { padding: 14px 16px; }
+  .notfound-shell .nf-top-status {
+    font-size: 9.5px;
+    padding: 5px 9px;
+    gap: 6px;
+    letter-spacing: 0.04em;
+  }
+  .notfound-shell .nf-top-status .pip { width: 6px; height: 6px; }
+
+  .notfound-shell .nf-wrap {
+    padding: 16px 16px 56px;
+    gap: 24px;
+  }
+
+  .notfound-shell .nf-eyebrow {
+    font-size: 10px;
+    padding: 4px 9px;
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+  .notfound-shell .nf-eyebrow .pip { width: 5px; height: 5px; }
+
+  /* 404 code stack — tighter floor so it doesn't dominate the viewport
+     on a 360-px portrait phone. Was clamp(110, 18vw, 200) → 110px floor;
+     90px reads as obviously "404" without crowding everything else. */
+  .notfound-shell .nf-code-stack {
+    font-size: clamp(86px, 24vw, 140px);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .notfound-shell .nf-digit.middle { -webkit-text-stroke-width: 1.5px; }
+
+  .notfound-shell .nf-title {
+    font-size: clamp(22px, 6.4vw, 30px);
+    margin: 10px 0 12px;
+  }
+  .notfound-shell .nf-lede {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 22px;
+  }
+
+  /* Path-row keeps its single-line ellipsis (overflow:hidden on the
+     wrapper) but the inner padding/font come down a notch so the
+     pill-shape holds at narrow widths. */
+  .notfound-shell .nf-path-row {
+    font-size: 12px;
+    padding: 7px 4px 7px 12px;
+    margin-bottom: 22px;
+  }
+  .notfound-shell .nf-path-row .lbl { margin-right: 8px; }
+  .notfound-shell .nf-path-row .copy { width: 30px; height: 30px; }
+
+  /* Action buttons — reduce padding so three pills (Home / Back /
+     Search) can fit two-up before wrapping. Wrap is still allowed. */
+  .notfound-shell .nf-actions { gap: 8px; margin-bottom: 28px; }
+  .notfound-shell .nf-btn {
+    padding: 10px 14px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  .notfound-shell .nf-suggest-label { margin-bottom: 10px; }
+
+  /* Footer trace — flips to a vertical stack on narrow screens so each
+     `label value` pair sits on its own line, left-aligned. Wrapping
+     a 7-item flex row at this width produced a chaotic 3-line layout
+     where the column-gap voids and the auto-margined copyright pushed
+     items into visually broken columns. A column flex with `gap: 6px`
+     gives a clean log-style readout that's also easier to scan. */
+  .notfound-shell .nf-trace {
+    padding: 12px 16px;
+    font-size: 10.5px;
+    flex-direction: column;
+    gap: 6px;
+    line-height: 1.45;
+  }
+  /* Override the auto-push from the desktop rule — in a vertical
+     stack `margin-left: auto` doesn't apply (no horizontal axis), but
+     keep the rule explicit to avoid surprises. The previous
+     `width: 100%` rule from the global ≤560px block also still
+     applies; keeping both belts harmless. */
+  .notfound-shell .nf-trace .copyright {
+    margin-left: 0;
+    width: auto;
+    color: var(--text-3);
+    opacity: 0.75;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* ── Tiny phones (≤380px) ─────────────────────────────────────────────── */
+@media (max-width: 380px) {
+  .notfound-shell .nf-top { padding: 12px 14px; }
+  .notfound-shell .nf-top-status {
+    /* Drop the verbose "NODE 04 · UNREACHABLE" copy via a CSS swap —
+       we render the original text in JSX (kept for screen readers
+       and larger viewports) and overlay a shorter token here. */
+    font-size: 0;
+    padding: 5px 8px;
+  }
+  .notfound-shell .nf-top-status::after {
+    content: "404";
+    font-size: 9.5px;
+    font-family: var(--font-mono);
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  .notfound-shell .nf-wrap { padding: 14px 14px 48px; gap: 20px; }
+  .notfound-shell .nf-code-stack { font-size: clamp(72px, 26vw, 100px); }
+  .notfound-shell .nf-title { font-size: 22px; }
+  .notfound-shell .nf-lede { font-size: 13.5px; margin-bottom: 18px; }
+  .notfound-shell .nf-actions .nf-btn { padding: 9px 12px; font-size: 12.5px; }
+  .notfound-shell .nf-trace { padding: 10px 14px; font-size: 9.5px; gap: 6px 12px; }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .notfound-shell *,
+  .notfound-shell *::before,
+  .notfound-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

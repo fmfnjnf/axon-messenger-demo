@@ -1,0 +1,731 @@
+@import 'tailwindcss';
+
+/* ─── Design Tokens ──────────────────────────────────────────────────── */
+:root {
+  --bg: #080c16;
+  --surface-1: #0e1219;
+  --surface-2: #141a26;
+  --surface-3: #1b2235;
+  --surface-4: #232c42;
+
+  --border: rgba(255, 255, 255, 0.06);
+  --border-md: rgba(255, 255, 255, 0.1);
+  --border-hi: rgba(255, 255, 255, 0.18);
+
+  --text-1: #eef0ff;
+  --text-2: #7b82a8;
+  --text-3: #3d4464;
+  /* Dimmest decorative tier — separators, placeholder text, optional
+     hints. Sits a notch below text-3 so it reads as "barely there".
+     Introduced for the CreateChat redesign where the mockup palette
+     had a 4-tier text scale; consumers in CreateChat.css use it for
+     placeholders, breadcrumb dots, and counter sub-text. */
+  --text-4: #2a3050;
+
+  --accent: #5b7cf6;
+  --accent-hi: #7b96f8;
+  --accent-lo: rgba(91, 124, 246, 0.14);
+  --accent-glow: rgba(91, 124, 246, 0.28);
+
+  --sent-bg: #2b4edb;
+  --recv-bg: #1b2235;
+
+  --online: #22c55e;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  /* Mockup-naming alias — CreateChat.css references var(--warn) for
+     counter overflow and "blocked" footer state; rest of the app uses
+     --warning. Alias keeps both names valid without renaming refs. */
+  --warn: var(--warning);
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --font-display: 'Syne', sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg-2: #0b1020;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-accent: 0 0 24px var(--accent-glow);
+
+  /* ─── Typography scale (Telegram-spec) ─────────────────────────────
+     Desktop defaults; the @media (max-width: 767px) block below bumps
+     each one for touch. All consumers read these via var(--fs-…) so a
+     single switch (e.g. user-controlled "compact / cosy / spacious"
+     in settings) can re-scale every chat surface at once. */
+  --fs-msg:           14px;   /* message body, caption */
+  --lh-msg:           1.4;
+  --fs-list-name:     15px;   /* chat / channel list title */
+  --fs-list-preview:  13px;   /* chat / channel list snippet */
+  --fs-list-time:     12px;   /* timestamp in list rows */
+  --fs-header-name:   16px;   /* chat header title */
+  --fs-header-status: 13px;   /* online / typing / member count */
+  --fs-bubble-time:   11px;   /* time pill embedded in a bubble */
+  --fs-service:       12px;   /* service messages, hints */
+  --fs-section:       12px;   /* date dividers, section labels */
+  --fs-caption:       14px;   /* caption under media */
+  --fs-input:         15px;   /* composer textarea */
+
+  /* Geometry — matches the Telegram-spec design reference. */
+  --avatar-list:      48px;   /* sidebar row avatar (desktop) */
+  --avatar-header:    36px;   /* chat-header avatar (desktop) */
+  --bubble-radius:    16px;   /* message bubble corner radius */
+}
+
+/* Mobile bumps. Touch targets get a 1-step uplift so list rows, bubble
+   meta and the composer match the iOS / Android Telegram apps rather
+   than the more compact desktop client. The 767-pixel breakpoint
+   tracks the rest of the file (chat slide layout, iOS zoom fix etc). */
+@media (max-width: 767px) {
+  :root {
+    --fs-msg:           16px;
+    --lh-msg:           1.35;
+    --fs-list-name:     17px;
+    --fs-list-preview:  14px;
+    --fs-list-time:     13px;
+    --fs-header-name:   17px;
+    --fs-header-status: 13px;
+    --fs-bubble-time:   12px;
+    --fs-service:       13px;
+    --fs-section:       12px;
+    --fs-caption:       15px;
+    --fs-input:         16px; /* iOS won't auto-zoom inputs at ≥16px */
+
+    --avatar-list:      52px;
+    --avatar-header:    36px;
+  }
+}
+
+/* ─── Reset / Base ───────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  touch-action: pan-y;
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-msg);
+  line-height: var(--lh-msg);
+  font-feature-settings: "kern", "liga", "calt";
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Full-viewport utility — used by the AppShell. */
+.h-viewport {
+  height: 100dvh;
+}
+.min-h-viewport {
+  min-height: 100dvh;
+}
+.max-h-viewport {
+  max-height: 100dvh;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Invisible-scrollbar utility — used on the message composer textarea so
+   long drafts scroll inside the box without showing a rail. Content
+   still scrolls (mouse wheel, touch drag, keyboard); only the visual
+   bar is suppressed. Covers Firefox (scrollbar-width), WebKit/Blink
+   (::-webkit-scrollbar), and IE/Edge legacy (-ms-overflow-style). */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface-4);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-3);
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────── */
+::selection {
+  background: var(--accent-lo);
+  color: var(--text-1);
+}
+
+/* ─── Typography helpers ─────────────────────────────────────────────── */
+.font-display {
+  font-family: var(--font-display);
+}
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+/* ─── Page transition ────────────────────────────────────────────────── */
+/* Original slide-up fade. Restored after a brief detour: dropping the
+   transform broke the Chats sidebar resizer (its `z-index: 5` lost the
+   stacking context the wrapper used to provide). Keeping the slide and
+   instead opting individual routes out of `.page-enter` when they need
+   backdrop-filter on a sticky child — see PageWrapper in App.jsx. */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-enter {
+  animation: fadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ─── Gradient orbs (About hero) ─────────────────────────────────────── */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -20px) scale(1.05);
+  }
+  66% {
+    transform: translate(-20px, 15px) scale(0.97);
+  }
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.18;
+  pointer-events: none;
+}
+.orb-1 {
+  animation: drift 14s ease-in-out infinite;
+}
+.orb-2 {
+  animation: drift 18s ease-in-out infinite reverse;
+}
+.orb-3 {
+  animation: drift 22s ease-in-out infinite 4s;
+}
+
+/* Mobile scroll-perf overrides for the About marketing surface.
+   Each rule below cuts a paint cost that reads as scroll stutter on a
+   phone GPU. Together they keep the visual identity (Liquid Glass +
+   blurred orbs + noise) while letting the page scroll at a stable 60fps
+   instead of having momentum die on the user mid-swipe.
+   • .orb         — blur(80px) on three drifting elements is a ~161-px
+                    kernel painted every animation frame. Cap to 50px and
+                    kill the drift entirely on touch — at 80px blur the
+                    drift was barely perceptible anyway.
+   • .liquid-glass — backdrop-filter: blur(36px) saturate(180%) on every
+                    visible card has to re-sample the (changing) backdrop
+                    region every scroll frame. blur cost is ~quadratic in
+                    radius, so 36→20 is ~3× cheaper. saturate(140%)
+                    keeps the colour-rich material tell.
+   • .noise       — mix-blend-mode: overlay forces a non-opaque
+                    compositing path that locks out scroll-time
+                    optimisations. Switching to plain opacity on mobile
+                    keeps the texture; only the blend math goes away. */
+@media (max-width: 767px) {
+  .orb {
+    filter: blur(50px);
+    animation: none !important;
+  }
+  .liquid-glass {
+    backdrop-filter:         blur(20px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  }
+  .noise::after {
+    mix-blend-mode: normal;
+    opacity:        0.18;
+  }
+}
+
+/* ─── Noise overlay ──────────────────────────────────────────────────── */
+.noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 128px;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+}
+
+/* ─── Glass card ─────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(14, 18, 25, 0.75);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--border-md);
+}
+
+/* ─── Avatar gradient seeds ──────────────────────────────────────────── */
+.avatar-a {
+  background: linear-gradient(135deg, #5b7cf6, #818cf8);
+}
+.avatar-b {
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+}
+.avatar-c {
+  background: linear-gradient(135deg, #10b981, #34d399);
+}
+.avatar-d {
+  background: linear-gradient(135deg, #f59e0b, #fcd34d);
+}
+.avatar-e {
+  background: linear-gradient(135deg, #ec4899, #f472b6);
+}
+.avatar-f {
+  background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+}
+
+/* ─── Message bubble sent glow ───────────────────────────────────────── */
+.bubble-sent {
+  background: linear-gradient(145deg, #2b4edb, #3b62f0);
+  box-shadow: 0 2px 12px rgba(43, 78, 219, 0.35);
+}
+.bubble-recv {
+  background: var(--recv-bg);
+  border: 1px solid var(--border);
+}
+
+/* Per-device selection control for message bubbles.
+   Desktop: allow mouse-drag text selection so users can highlight and
+   copy the way they expect from any messenger. Touch devices: disable
+   selection so a long-press can't trigger the OS Copy / Look Up
+   callout — long-press is reserved for our own context menu, which
+   already carries an explicit Copy item. WebkitTouchCallout suppresses
+   the iOS callout even if some browser still kicks selection through. */
+.bubble-text {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .bubble-text {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* Message-row scope: long-press on iOS lights up two layers of system
+   UI, both of which need to be killed for the app's own context menu
+   to read cleanly.
+   1. -webkit-tap-highlight-color paints a translucent overlay on the
+      touched element. On a button it's a brief flash; on a full-width
+      channel post that fills the mobile viewport, the same overlay
+      reads as "the whole screen turned blue".
+   2. -webkit-touch-callout shows the system Copy / Look Up / Share
+      callout. user-select: none on touch keeps the long-press from
+      starting a text selection in the first place — without that,
+      even with the callout suppressed, you'd see a stuck blue text
+      highlight after the gesture.
+   Setting all three on the row lets every descendant inherit in one
+   go, so any future message variant added outside .bubble-text is
+   still protected. user-select: none is gated to touch so desktop
+   mouse-drag selection on bubble text still works via .bubble-text. */
+.msg-row {
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) and (pointer: coarse) {
+  .msg-row {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* ─── Utility: hide scrollbar ────────────────────────────────────────── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ─── Voice recorder — slide-to-cancel shimmer ───────────────────────── */
+@keyframes voice-shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+.voice-cancel-shimmer {
+  background: linear-gradient(90deg, var(--text-3) 0%, var(--text-2) 45%, var(--text-3) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: voice-shimmer 2.2s ease-in-out infinite;
+}
+
+/* ─── Skeleton shimmer ───────────────────────────────────────────────── */
+/* Base block is a muted surface rectangle; the moving highlight rides on
+   top via ::after, so arbitrary inner layouts (e.g. nested skeletons in
+   a bubble) don't interfere with the sweep. Tinted slightly with accent
+   so it reads as on-brand rather than generic grey shimmer. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.035) 40%,
+    rgba(123, 150, 248, 0.08) 55%,
+    rgba(255, 255, 255, 0.035) 70%,
+    transparent 100%
+  );
+  animation: skeleton-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* ─── Message search highlight flash ─────────────────────────────────── */
+@keyframes msgHighlight {
+  0% {
+    background-color: transparent;
+  }
+  15% {
+    background-color: rgba(234, 179, 8, 0.22);
+  }
+  70% {
+    background-color: rgba(234, 179, 8, 0.12);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.msg-highlight {
+  animation: msgHighlight 2s ease-out forwards;
+  border-radius: 12px;
+}
+
+/* ─── FAB speed dial animation ──────────────────────────────────────── */
+@keyframes fabItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ─── iOS zoom fix: prevent auto-zoom on input focus ────────────────── */
+/* iOS Safari zooms in when an input font-size is below 16px.             */
+/* Setting font-size: 16px on mobile prevents that without affecting      */
+/* visual size — the component's own em/rem sizing still applies.         */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* ─── Mobile chat slide layout ───────────────────────────────────────── */
+@media (max-width: 767px) {
+  .chat-layout-track {
+    position: relative !important;
+    overflow: hidden !important;
+    /* Explicit dark fill: the sidebar and pane both fully cover the track,
+       but during a system PWA edge-swipe popstate the OS removes its own
+       gesture overlay one paint frame before React commits the snap to
+       the closed state. That single frame can expose whatever the browser
+       paints by default underneath (white in iOS PWA standalone), which
+       reads as a flash. Painting the container itself dark guarantees the
+       gap shows --bg, not the system default. */
+    background: var(--bg) !important;
+  }
+  .chat-layout-sidebar {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    z-index: 1;
+    transition:
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform, opacity;
+    overflow-y: auto;
+    /* Anti-bounce: rubber-band stays scoped to this surface, so reaching
+       the top/bottom of the chat list doesn't drag the body. Required
+       after removing the document-level scroll-lock from html/body. */
+    overscroll-behavior: contain;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .chat-layout-track.is-chat-open .chat-layout-sidebar {
+    transform: translateX(-22%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+  }
+  .chat-layout-pane {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    z-index: 2;
+    transform: translateX(100%) !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    background: var(--bg);
+  }
+  .chat-layout-track.is-chat-open .chat-layout-pane {
+    transform: translateX(0) !important;
+  }
+  /* Killed for one paint when popstate came from a system PWA edge-swipe
+     (Chats.jsx tags it via `systemBackTick`). The OS-native back gesture
+     already animated the page transition; replaying our 300ms slide on
+     top reads as a duplicate "second swipe" right after the user's
+     finger lifts. Snapping to the closed state instead leaves the OS
+     animation as the only visible motion. In-app back-button taps stay
+     animated — they raise an `inAppBackNav` flag the popstate listener
+     consumes before ticking systemBackTick. */
+  .chat-layout-track.no-slide .chat-layout-sidebar,
+  .chat-layout-track.no-slide .chat-layout-pane {
+    transition: none !important;
+  }
+}
+/* Resizer base: hidden by default; the desktop media query below flips
+   it to display:block and gives it absolute geometry. Replaces the
+   `hidden md:block` Tailwind classes that the v4 extractor missed when
+   the only `md:*` utility used anywhere in the project sat inside a
+   template-literal expression. */
+.chat-layout-resizer { display: none; }
+
+/* Hide desktop hover-action buttons on touch devices — long-press menu handles mobile.
+   Both classes are gated in JSX by a `hoveredPost`/`hoveredMsg` state, but touch
+   devices synthesize mouseenter/mouseleave on tap, so the state can briefly be
+   true and flash the button. !important display:none beats the inline display:flex. */
+@media (hover: none) and (pointer: coarse) {
+  .msg-hover-actions,
+  .post-hover-actions {
+    display: none !important;
+  }
+}
+
+/* Sidebar list-row hover — DialogListItem / ChatItem / ChannelItem.
+   Replaces a JS onMouseEnter/onMouseLeave pair that stuck on touch:
+   a tap synthesizes mouseenter and writes style.background =
+   var(--surface-2) to the DOM, the user navigates away with a
+   swipe-back gesture, mouseleave never fires, and the row reads as
+   "hovered" when they return to the list. CSS :hover gated by
+   (hover: hover) + (pointer: fine) only fires for real cursors,
+   so touch devices are immune. !important defeats the inline
+   `background: transparent` that React sets for the non-active
+   state via the style prop. .list-row-active is added when
+   isActive so the hover hint doesn't fight the active styling. */
+@media (hover: hover) and (pointer: fine) {
+  .list-row-hover:not(.list-row-active):hover {
+    background: var(--surface-2) !important;
+  }
+}
+
+/* Settings form input — single source of truth for the rest / hover / focus
+   states across every <input> in /settings. Replaces the per-input inline
+   `style + onFocus + onBlur` triple, so the same field renders and reacts
+   identically everywhere.
+
+   Border at 14% white (vs the 10 % default --border-md) is the smallest
+   bump needed to make the input edges read against the card surface on
+   dim laptop displays — at 10 % they were near-invisible. Hover lifts to
+   22 % which signals "clickable" without competing with focus. Hover is
+   gated to true mouse devices via @media (hover: hover) so a tap on
+   touch doesn't strand the input in a "still hovered" state. Focus is
+   the only state with the accent ring + glow. Height 44 px (12 + 14 +
+   12 + 1+1 borders → 44 px including text-line) hits the iOS / Android
+   tap-target minimum without overriding density. */
+.input-base {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-1);
+  padding: 12px 14px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.input-base::placeholder {
+  color: var(--text-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .input-base:not(:focus):hover {
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+}
+.input-base:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-lo);
+}
+
+/* Settings page — mobile slide layout (iOS-style spatial navigation).
+   Both panes are always mounted on mobile so the transform animation has
+   frames to play; the entering content sits z=2 above the receding nav
+   z=1 so the parallax dim on the nav reads as "lying underneath". The
+   421 ms duration + cubic-bezier(0.32, 0.72, 0, 1) is the standard
+   Apple "swift in, gentle settle" curve used in iOS sheet / push
+   transitions. Desktop (md+) is unaffected — the panes revert to their
+   normal flex side-by-side layout because none of these rules apply. */
+@media (max-width: 767px) {
+  .pane-nav {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow-y: auto;
+    transition:
+      transform 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+      opacity   0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  /* Receded = the nav sits behind a foreground pane. Slides 30 % left
+     and dims to 0.5 — half the foreground's slide distance, so when
+     the user swipes back the nav appears to come from a layer below
+     (the parallax cue). 30 % is from iOS Photos / Settings; less and
+     the depth doesn't read, more and the nav feels detached. */
+  .pane-nav.is-receded {
+    transform: translateX(-30%);
+    opacity: 0.5;
+  }
+  .pane-content {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+    /* Opaque background so the receding nav doesn't bleed through during
+       the slide. Uses the page bg token, not surface-1, so it matches
+       what's behind the original content cards. */
+    background: var(--bg);
+  }
+  .pane-content.is-foreground {
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 768px) {
+  .chat-layout-track {
+    display: flex !important;
+  }
+  .chat-layout-sidebar {
+    /* useResizableSidebar drives --sidebar-w as inline custom property on
+       this element. 288px fallback matches the historical fixed width so
+       SSR / first paint before the hook reads localStorage is stable.
+       The mobile rule above sets width: 100% !important and wins inside
+       its own media query, so this never fights the slide layout. */
+    width: var(--sidebar-w, 288px) !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .chat-layout-resizer {
+    /* Hit area straddles the sidebar's right border so the cursor can land
+       on the splitter without sub-pixel precision. Visible affordance is a
+       1px line at the centre that lifts to the accent during hover / drag.
+       z-index keeps it above the list rows; pointer-events on the strip
+       itself capture the mouse before children of the sidebar do. */
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -3px;
+    width: 6px;
+    cursor: col-resize;
+    z-index: 5;
+    user-select: none;
+    -webkit-user-select: none;
+    background: transparent;
+  }
+  .chat-layout-resizer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: transparent;
+    transition: background 0.12s ease, width 0.12s ease;
+  }
+  .chat-layout-resizer:hover::after,
+  .chat-layout-resizer.is-active::after {
+    background: var(--accent, #3390ec);
+    width: 2px;
+  }
+  .chat-layout-pane {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    background: var(--bg) !important;
+  }
+}

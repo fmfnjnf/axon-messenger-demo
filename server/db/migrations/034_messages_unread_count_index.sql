@@ -1,0 +1,43 @@
+-- migrate:no-transaction
+-- Migration 034: Composite index for the per-chat unread_count subquery
+--
+-- Targets the correlated subquery inside getChats (chatController.js:52-56),
+-- which runs ONCE PER CHAT in the sidebar list:
+--
+--   SELECT COUNT(*) FROM messages
+--   WHERE chat_id    = c.id
+--     AND sender_id != $1
+--     AND created_at > cm.last_read_at;
+--
+-- The pre-existing idx_messages_chat_created (chat_id, created_at) handles
+-- the chat_id + created_at predicates, but sender_id sits in the heap. For
+-- a COUNT, Postgres has to fetch every candidate row's heap tuple just to
+-- evaluate `sender_id != $1`, which on an active chat (hundreds of unread
+-- messages) is the dominant cost — and it repeats for every chat in the
+-- sidebar on every cold start, refocus, and socket reconnect refetch.
+--
+-- This index includes sender_id as a third key column so the planner can
+-- complete the COUNT entirely from the index ("index-only scan"), with no
+-- heap visits at all. Column order is deliberate:
+--
+--   1. chat_id     — equality on the leading column (selectivity is high)
+--   2. created_at  — range scan for `> last_read_at`
+--   3. sender_id   — terminal filter, evaluated against the index leaf
+--
+-- Putting sender_id first or second wouldn't help: the predicate is `!=`,
+-- which a B-tree can't use as a seek key. Trailing the column lets
+-- Postgres still prune the heap fetch.
+--
+-- Storage cost: ~16-24 bytes per messages row × N rows. On a healthy
+-- table this is small relative to the row size and the existing indexes.
+-- Insert path takes one extra B-tree write per INSERT — negligible
+-- compared with the per-message socket fan-out work.
+--
+-- CONCURRENTLY avoids holding an ACCESS EXCLUSIVE lock on `messages`
+-- during the build, so live message inserts and reads keep working
+-- through the migration. Cannot run inside a transaction (hence the
+-- `migrate:no-transaction` directive at the top), and may be slow on
+-- large tables; check pg_stat_progress_create_index if it stalls.
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_messages_unread_count
+  ON messages (chat_id, created_at, sender_id);

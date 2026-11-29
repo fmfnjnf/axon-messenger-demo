@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#5b7cf6"/>
+      <stop offset="100%" stop-color="#7b96f8"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#g)"/>
+  <g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+    <g stroke-width="9" fill="none">
+      <line x1="96" y1="96" x2="96"     y2="40"/>
+      <line x1="96" y1="96" x2="144.49" y2="68"/>
+      <line x1="96" y1="96" x2="144.49" y2="124"/>
+      <line x1="96" y1="96" x2="96"     y2="152"/>
+      <line x1="96" y1="96" x2="47.51"  y2="124"/>
+      <line x1="96" y1="96" x2="47.51"  y2="68"/>
+    </g>
+    <path d="M96 40 L144.49 68 L144.49 124 L96 152 L47.51 124 L47.51 68 Z" stroke-width="10" fill="none"/>
+    <circle cx="96"     cy="40"  r="10"/>
+    <circle cx="144.49" cy="68"  r="10"/>
+    <circle cx="144.49" cy="124" r="10"/>
+    <circle cx="96"     cy="152" r="10"/>
+    <circle cx="47.51"  cy="124" r="10"/>
+    <circle cx="47.51"  cy="68"  r="10"/>
+    <circle cx="96"     cy="96"  r="14"/>
+  </g>
+</svg>

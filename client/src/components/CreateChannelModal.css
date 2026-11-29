@@ -1,0 +1,720 @@
+/* ─── CreateChannelModal — port of claudedesign/create-channel.html
+   (desktop centered modal) and create-channel-mobile.html (full-screen
+   sheet inside an iPhone frame, here adapted as a fullscreen sheet on
+   real phones). Single stylesheet, responsive at 640px.
+
+   The desktop layout floats over a backdrop scrim; the mobile layout
+   slides up as a sheet that fills the viewport. All shared visual
+   tokens (avatar gradients, palette, composite handle field, vis
+   segmented control) are identical between breakpoints — only the
+   container, header, and CTA chrome diverge. */
+
+/* ───── Backdrop / shell ──────────────────────────────────── */
+.cch-scrim {
+  position: fixed; inset: 0;
+  z-index: 50;
+  /* Flat dark scrim — the radial vignette + the two accent halos
+     used to make a sphere-shaped glow visible outside the modal
+     frame, which read as a misplaced decorative blob. Keeping a
+     plain semitransparent black gives clean separation from the
+     page underneath without any "what is that circle" visual. */
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px;
+  animation: cch-fade-in 0.15s ease-out;
+}
+@keyframes cch-fade-in { from { opacity: 0 } to { opacity: 1 } }
+
+.cch-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 64px);
+  /* Matches the CreateChat aesthetic: var(--surface-1) canvas with the
+     same blue+violet radial halos that anchor the .cc-shell background.
+     Surface-1 keeps the modal distinct from the .cch-foot/scrim while
+     reading as a card on the page. Halos are at lower alpha than the
+     CreateChat shell (8% vs 10%) because the modal is smaller and the
+     gradients would otherwise saturate within its bounds. */
+  background:
+    radial-gradient(600px 400px at 80% -10%, rgba(91, 124, 246, 0.08), transparent 60%),
+    radial-gradient(500px 350px at -10% 110%, rgba(192, 132, 252, 0.04), transparent 60%),
+    var(--surface-1);
+  border: 1px solid var(--border-md);
+  border-radius: 20px;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--text-1);
+  animation: cch-pop-in 0.2s ease-out;
+}
+@keyframes cch-pop-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+/* Removed .cch-modal::before glow — it overflowed the top edge and read
+   as a stray sphere "behind the frame". Surfaces inside the modal already
+   carry their own gradient halos (.cch-identity on mobile), which is
+   enough atmosphere without bleed-over chrome. */
+
+/* ───── Mobile header — hidden on desktop ─────────────────── */
+.cch-head-mobile { display: none; }
+.cch-mhead-btn {
+  border: none; background: transparent;
+  color: var(--text-2);
+  font: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+.cch-mhead-btn:active { background: var(--surface-2); color: var(--text-1); }
+.cch-mhead-btn-icon {
+  padding: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 36px;
+}
+.cch-mhead-btn-icon svg { width: 17px; height: 17px; }
+.cch-mhead-title {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+
+/* ───── Mobile intro — hidden on desktop ──────────────────── */
+.cch-intro { display: none; }
+.cch-intro-eyebrow {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--accent-hi);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 7px;
+  margin-bottom: 8px;
+}
+.cch-intro-eyebrow::before {
+  content: "";
+  width: 14px; height: 1px;
+  background: var(--accent-hi); opacity: 0.6;
+}
+.cch-intro-title {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  margin: 0 0 6px;
+  line-height: 1.1;
+}
+.cch-intro-sub {
+  color: var(--text-3); font-size: 13px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Mobile-only name underline + inline counter + inline palette —
+   hidden on desktop. The desktop layout uses .cch-label above the
+   identity grid for the counter and the popover under the avatar
+   for the palette. */
+.cch-name-underline { display: none; }
+.cch-name-counter-m { display: none; }
+.cch-palette-inline { display: none; }
+
+/* ───── Header (desktop) ──────────────────────────────────── */
+.cch-head {
+  position: relative; z-index: 1;
+  padding: 20px 22px 4px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px;
+}
+.cch-title {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 22px;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  line-height: 1.2;
+}
+.cch-sub {
+  color: var(--text-3); font-size: 12.5px;
+  margin-top: 4px; line-height: 1.45;
+}
+.cch-close {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: transparent;
+  color: var(--text-3);
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-md);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.cch-close:hover { color: var(--text-1); background: var(--surface-2); }
+.cch-close svg { width: 13px; height: 13px; }
+
+/* ───── Body ──────────────────────────────────────────────── */
+.cch-body {
+  position: relative; z-index: 1;
+  padding: 18px 22px 4px;
+  display: flex; flex-direction: column; gap: 18px;
+  flex: 1; min-height: 0; overflow-y: auto;
+}
+.cch-body::-webkit-scrollbar { width: 6px; }
+.cch-body::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+
+/* ───── Field labels ──────────────────────────────────────── */
+.cch-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-weight: 500;
+  margin-bottom: 7px;
+}
+.cch-label .opt {
+  color: var(--text-4); font-size: 11.5px;
+  font-weight: 400;
+}
+.cch-label .counter {
+  font-family: var(--font-mono); font-size: 10.5px;
+  color: var(--text-4); letter-spacing: 0.02em;
+  font-weight: 500;
+}
+.cch-label .counter.warn { color: var(--warn); }
+
+/* ───── Identity row ──────────────────────────────────────── */
+.cch-identity {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.cch-avatar-wrap { position: relative; }
+.cch-avatar {
+  position: relative;
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-family: var(--font-display); font-weight: 800; font-size: 19px;
+  letter-spacing: -0.03em;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+  transition: transform 0.15s;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+}
+.cch-avatar:hover { transform: scale(1.03); }
+
+/* Uploaded image preview — fills the avatar tile and clips on the
+   border-radius. The initials span is hidden via .has-image below
+   so the image shows clean. pointer-events:none so the underlying
+   avatar button still receives the click (palette toggle). */
+.cch-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.cch-avatar.has-image .cch-avatar-initials { display: none; }
+
+/* Camera affordance — sibling of the avatar button, positioned
+   absolute at the bottom-right corner of .cch-avatar-wrap. Opens
+   the file picker. Used to be a span inside the avatar button, but
+   spans inside buttons couldn't open the picker without bubbling
+   the click to the avatar's palette toggle. */
+.cch-avatar-cam {
+  position: absolute;
+  bottom: -3px; right: -3px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 2.5px solid var(--surface-1);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-1);
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s;
+  z-index: 2;
+}
+.cch-avatar-cam:hover { background: var(--accent); color: #fff; }
+.cch-avatar-cam svg { width: 10px; height: 10px; }
+
+/* "Remove uploaded image" pill that appears inside the palette
+   popover (desktop) or inline palette (mobile) whenever a file is
+   picked. Visually distinct from swatches — outlined dashed border. */
+.cch-palette-clear {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  border-radius: 7px;
+  border: 1px dashed var(--border-hi);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s;
+}
+.cch-palette-clear:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.cch-palette-clear svg { width: 11px; height: 11px; }
+
+/* ── Palette popover (anchored under avatar on desktop) ── */
+.cch-palette-pop {
+  position: absolute;
+  top: calc(100% + 8px); left: 0;
+  z-index: 5;
+  display: flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border-md);
+  border-radius: 11px;
+  padding: 8px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+  gap: 6px;
+  animation: cch-pop-down 0.15s ease-out;
+}
+@keyframes cch-pop-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.cch-swatch {
+  width: 22px; height: 22px; border-radius: 7px;
+  border: 2px solid transparent;
+  cursor: pointer; padding: 0;
+  transition: transform 0.12s;
+}
+.cch-swatch:hover { transform: scale(1.15); }
+.cch-swatch.on { border-color: var(--text-1); }
+
+/* ── Name input ── */
+.cch-name-input {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-md);
+  color: var(--text-1);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 17px;
+  letter-spacing: -0.01em;
+  outline: none;
+  transition: all 0.15s;
+}
+.cch-name-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-lo);
+  background: var(--surface-1);
+}
+.cch-name-input::placeholder { color: var(--text-4); font-weight: 500; }
+
+/* ───── Composite username field ──────────────────────────── */
+.cch-username-row {
+  display: flex; align-items: stretch;
+  background: var(--surface-2);
+  border: 1px solid var(--border-md);
+  border-radius: 11px;
+  overflow: hidden;
+  transition: all 0.15s;
+}
+.cch-username-row.focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-lo);
+  background: var(--surface-1);
+}
+.cch-username-row.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(248,113,113,0.10);
+}
+.cch-username-row.valid:not(.focused) {
+  border-color: rgba(34,197,94,0.4);
+}
+.cch-username-prefix {
+  padding: 11px 4px 11px 14px;
+  color: var(--text-4); font-family: var(--font-mono); font-size: 13px;
+  user-select: none;
+  display: flex; align-items: center;
+  flex-shrink: 0;
+}
+.cch-username-input {
+  flex: 1; min-width: 0;
+  background: transparent; border: none; outline: none;
+  color: var(--text-1); font-family: var(--font-mono); font-size: 13px;
+  padding: 11px 4px;
+}
+.cch-username-input::placeholder { color: var(--text-4); }
+.cch-username-state {
+  padding: 0 14px;
+  display: inline-flex; align-items: center;
+  flex-shrink: 0;
+}
+.cch-username-state .badge {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cch-username-state.ok  .badge { background: rgba(34,197,94,0.15); color: var(--online); }
+.cch-username-state.bad .badge { background: rgba(248,113,113,0.15); color: var(--danger); }
+.cch-username-state svg { width: 12px; height: 12px; }
+
+.cch-spinner {
+  width: 13px; height: 13px;
+  border: 2px solid var(--border-md);
+  border-top-color: var(--accent-hi);
+  border-radius: 50%;
+  animation: cch-spin 0.8s linear infinite;
+}
+@keyframes cch-spin { to { transform: rotate(360deg); } }
+
+.cch-username-hint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--text-3);
+  min-height: 16px;
+  line-height: 1.4;
+  transition: color 0.15s;
+}
+.cch-username-hint.ok  { color: var(--online); }
+.cch-username-hint.bad { color: var(--danger); }
+.cch-username-hint .url { color: var(--text-2); }
+
+/* ───── Description ───────────────────────────────────────── */
+.cch-textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-md);
+  color: var(--text-1);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 13.5px; line-height: 1.5;
+  outline: none;
+  resize: none;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.cch-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-lo);
+  background: var(--surface-1);
+}
+.cch-textarea::placeholder { color: var(--text-4); }
+
+/* ───── Visibility — segmented (desktop) ──────────────────── */
+.cch-vis-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface-2);
+  border: 1px solid var(--border-md);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 2px;
+  position: relative;
+}
+.cch-vis {
+  display: flex; align-items: center; justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.cch-vis:hover { color: var(--text-1); }
+.cch-vis svg { width: 13px; height: 13px; }
+.cch-vis.on {
+  background: var(--surface-3);
+  color: var(--text-1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.cch-vis.on svg { color: var(--accent-hi); }
+.cch-vis-helper {
+  margin-top: 7px;
+  font-size: 11.5px; color: var(--text-3);
+  line-height: 1.45;
+}
+
+/* ───── Server error pill ─────────────────────────────────── */
+.cch-server-error {
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.20);
+  color: var(--danger);
+  font-size: 12.5px;
+  line-height: 1.4;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ───── Footer ────────────────────────────────────────────── */
+.cch-foot {
+  position: relative; z-index: 1;
+  padding: 16px 22px 18px;
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  background: rgba(8,12,22,0.4);
+}
+.cch-btn {
+  padding: 10px 18px;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.cch-btn-ghost {
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid var(--border-md);
+}
+.cch-btn-ghost:hover { color: var(--text-1); background: var(--surface-2); }
+.cch-btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-hi));
+  color: #fff;
+  box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.cch-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px var(--accent-glow);
+}
+.cch-btn-primary:disabled {
+  opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none;
+}
+
+/* ───── Mobile sheet (≤640px) ─────────────────────────────── */
+@media (max-width: 640px) {
+  .cch-scrim {
+    padding: 0;
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    align-items: stretch;
+  }
+  .cch-scrim::before { display: none; }
+
+  .cch-modal {
+    max-width: none;
+    max-height: none;
+    height: 100vh;
+    width: 100vw;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    animation: cch-slide-up 0.22s ease-out;
+    /* On phones the WHOLE modal scrolls — header, intro, and form
+       fields all flow together. Previously only .cch-body was the
+       scroll container (flex:1 overflow-y:auto), which kept the
+       intro pinned at the top and made the broadcast block look
+       "stuck" while form fields scrolled under it. Letting the
+       modal itself scroll makes the intro drift up with the content
+       just like the create-channel-mobile.html mockup does. */
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    /* Mobile override: drop the desktop's surface-1 canvas and use
+       the page bg directly. On a phone the modal IS the page (no
+       floating card metaphor needed), so the surface-1 tier reads
+       as an extra tone the layout doesn't earn. Halos preserved for
+       atmosphere; they layer cleanly over any dark canvas. */
+    background:
+      radial-gradient(600px 400px at 80% -10%, rgba(91, 124, 246, 0.08), transparent 60%),
+      radial-gradient(500px 350px at -10% 110%, rgba(192, 132, 252, 0.04), transparent 60%),
+      var(--bg);
+  }
+  @keyframes cch-slide-up {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  /* .cch-modal::before glow removed — see base styles. Atmosphere on
+     mobile comes from .cch-identity's gradient + radial halos, which
+     are clipped to the card and don't bleed into chrome. */
+
+  /* Desktop header off, mobile header on. Mockup: Cancel / Title / Help */
+  .cch-head { display: none; }
+  /* Sticky nav bar — stays pinned to the top of the modal viewport
+     while the intro hero + form scroll away under it. The modal
+     itself is overflow-y: auto, so sticky:top:0 on a direct flex
+     child pins to the top of the visible scroll area.
+     Background uses dark glass + subtle border so scrolling content
+     is masked cleanly without harsh edges. */
+  .cch-head-mobile {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    gap: 8px;
+    /* Matches the new mobile canvas (var(--bg) instead of surface-1).
+       Flat solid so scrolling content disappears behind cleanly; the
+       halo tint at the top of the modal is too faint to differ
+       perceptibly from the header. */
+    background: var(--bg);
+  }
+
+  /* Intro block visible: eyebrow + bold title + sub. Pads under the
+     header into the gradient halo zone. */
+  .cch-intro {
+    display: block;
+    padding: 6px 20px 18px;
+    position: relative; z-index: 1;
+  }
+
+  .cch-body {
+    /* Body is no longer the scroll container on mobile (modal is).
+       flex:none + overflow:visible lets body take its natural content
+       height so the modal can scroll past the bottom. The 120px bottom
+       padding leaves room for the fixed CTA so the last visibility
+       helper isn't covered when scrolled all the way down. */
+    flex: none;
+    overflow: visible;
+    padding: 0 0 120px;
+    gap: 18px;
+  }
+  /* Each form field gets its own horizontal margin so the centered
+     identity card can break out to the page edge for its halo, while
+     other fields stay padded. */
+  .cch-body > div {
+    margin: 0 20px;
+  }
+  .cch-body > div:has(.cch-identity) {
+    margin: 0; /* identity card has its own inset */
+  }
+
+  /* Identity becomes a centered, full-width card with bigger avatar,
+     radial halos, transparent name input, and inline palette. */
+  .cch-label-name { display: none; }
+  .cch-identity {
+    margin: 0 20px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 12px;
+    padding: 22px 16px 18px;
+    background: linear-gradient(180deg, rgba(91,124,246,0.10), rgba(91,124,246,0.02));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cch-identity::before {
+    content: ""; position: absolute;
+    right: -50px; top: -50px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(91,124,246,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .cch-identity::after {
+    content: ""; position: absolute;
+    left: -50px; bottom: -50px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(192,132,252,0.10), transparent 70%);
+    pointer-events: none;
+  }
+
+  .cch-avatar-wrap { position: relative; z-index: 1; }
+  .cch-avatar {
+    width: 80px; height: 80px;
+    border-radius: 24px;
+    font-size: 26px;
+    z-index: 1;
+  }
+  .cch-avatar-cam {
+    width: 26px; height: 26px;
+    border-width: 3px;
+  }
+  .cch-avatar-cam svg { width: 12px; height: 12px; }
+
+  /* Desktop popover is hidden — the inline palette below takes over.
+     If state still opens the popover on tap, it floats over the rest
+     of the page and looks broken on a centered phone layout, so kill it. */
+  .cch-palette-pop { display: none; }
+
+  /* Name input becomes the centered underlined display */
+  .cch-name-input {
+    background: transparent;
+    border: none;
+    text-align: center;
+    font-size: 22px;
+    padding: 0 8px;
+    z-index: 1;
+    position: relative;
+    width: 100%;
+  }
+  .cch-name-input:focus {
+    box-shadow: none;
+    background: transparent;
+  }
+
+  /* Underline indicator: 40px default, grows to 80px + glow on focus.
+     Sibling-selector targets it because it sits right after the input
+     in the DOM. */
+  .cch-name-underline {
+    display: block;
+    width: 40px; height: 2px;
+    background: var(--border-md);
+    border-radius: 99px;
+    transition: width 0.2s, background 0.2s, box-shadow 0.2s;
+    position: relative; z-index: 1;
+  }
+  .cch-name-input:focus ~ .cch-name-underline {
+    width: 80px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* Mobile counter under the underline. text-4 dim, mono. */
+  .cch-name-counter-m {
+    display: block;
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--text-4);
+    letter-spacing: 0.02em;
+    position: relative; z-index: 1;
+  }
+  .cch-name-counter-m.warn { color: var(--warn); }
+
+  /* Inline palette inside identity card */
+  .cch-palette-inline {
+    display: flex; align-items: center; gap: 7px;
+    flex-wrap: wrap; justify-content: center;
+    position: relative; z-index: 1;
+  }
+  /* Reuse the existing .cch-swatch styles for swatches; they apply
+     equally inside the inline palette. */
+
+  /* Footer pinned to viewport bottom — content scrolls beneath it.
+     position:fixed (not sticky) because the modal is the scroll
+     container; a sticky bottom-anchored child of a scroll container
+     only sticks once the user has scrolled past its natural position,
+     which would hide the CTA on first paint. fixed keeps it visible
+     immediately. The .cch-scrim is position:fixed inset:0 on mobile,
+     so the modal fills the viewport and fixed bottom:0 lines up with
+     the scrim bottom. */
+  .cch-foot {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 10;
+    margin-top: 0;
+    padding: 14px 16px 22px;
+    /* Fades into the new mobile canvas — var(--bg) instead of
+       surface-1, so the gradient bottom matches the page. */
+    background: linear-gradient(180deg, rgba(8, 12, 22, 0) 0%, var(--bg) 30%);
+    border-top: none;
+  }
+  .cch-btn-ghost { display: none; }
+  .cch-btn-primary {
+    flex: 1;
+    justify-content: center;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14.5px;
+  }
+}
